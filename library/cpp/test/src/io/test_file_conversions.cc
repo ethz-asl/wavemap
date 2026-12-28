@@ -1,4 +1,8 @@
+#include <unistd.h>
+
+#include <filesystem>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -20,7 +24,12 @@ class FileConversionsTest : public FixtureBase,
                             public ConfigGenerator {
  protected:
   static constexpr FloatingPoint kAcceptableReconstructionError = 5e-2f;
-  static constexpr auto kTemporaryFilePath = "/tmp/tmp.wvmp";
+  // NOTE: The process ID avoids collisions when CTest runs tests in parallel.
+  const std::filesystem::path temporary_file_path_ =
+      std::filesystem::temp_directory_path() /
+      ("wavemap_test_" + std::to_string(getpid()) + ".wvmp");
+
+  void TearDown() override { std::filesystem::remove(temporary_file_path_); }
 };
 
 using MapTypes =
@@ -48,10 +57,9 @@ TYPED_TEST(FileConversionsTest, MetadataPreservation) {
   ASSERT_EQ(map_base->getMaxLogOdds(), config.max_log_odds);
 
   // Serialize and deserialize
-  ASSERT_TRUE(io::mapToFile(*map_base, TestFixture::kTemporaryFilePath));
+  ASSERT_TRUE(io::mapToFile(*map_base, this->temporary_file_path_));
   MapBase::Ptr map_base_round_trip;
-  ASSERT_TRUE(
-      io::fileToMap(TestFixture::kTemporaryFilePath, map_base_round_trip));
+  ASSERT_TRUE(io::fileToMap(this->temporary_file_path_, map_base_round_trip));
   ASSERT_TRUE(map_base_round_trip);
 
   // TODO(victorr): Add option to deserialize into hashed chunked wavelet
@@ -99,10 +107,9 @@ TYPED_TEST(FileConversionsTest, InsertionAndLeafVisitor) {
     map_original.prune();
 
     // Serialize and deserialize
-    ASSERT_TRUE(io::mapToFile(map_original, TestFixture::kTemporaryFilePath));
+    ASSERT_TRUE(io::mapToFile(map_original, this->temporary_file_path_));
     MapBase::Ptr map_base_round_trip;
-    ASSERT_TRUE(
-        io::fileToMap(TestFixture::kTemporaryFilePath, map_base_round_trip));
+    ASSERT_TRUE(io::fileToMap(this->temporary_file_path_, map_base_round_trip));
     ASSERT_TRUE(map_base_round_trip);
 
     // Check that both maps contain the same leaves
