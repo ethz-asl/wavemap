@@ -132,10 +132,15 @@ jobs:
         #       also need to check it out at GitHub Actions' preferred location
         #       for private actions and problem matchers to work.
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Build all wavemap packages
@@ -159,10 +164,15 @@ jobs:
         #       also need to check it out at GitHub Actions' preferred location
         #       for private actions and problem matchers to work.
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Enable catkin install mode
@@ -194,10 +204,15 @@ jobs:
         #       also need to check it out at GitHub Actions' preferred location
         #       for private actions and problem matchers to work.
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Build regular code
