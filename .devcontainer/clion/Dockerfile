@@ -16,6 +16,7 @@ RUN mkdir -p /opt/clion && \
     cd /opt/clion/bin && ./remote-dev-server.sh registerBackendLocationForGateway
 
 # Create a non-root user
+# hadolint ignore=DL3064
 ARG USERNAME=ci
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
@@ -35,5 +36,5 @@ RUN catkin build wavemap_all
 
 # Make root the default user
 # NOTE: This is currently required for CLion's local deployment procedure to work.
-# hadolint ignore=DL3002
+# hadolint ignore=DL3002,DL3066
 USER root

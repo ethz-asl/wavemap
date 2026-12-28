@@ -27,14 +27,12 @@ install_if_missing "pip3" "sudo apt-get install python3-pip" "source $HOME/.prof
 install_if_missing "pre-commit" "pip3 install pre-commit"
 
 # Install system packages we use in our pre-commit hooks
-install_if_missing "clang-format-11" "sudo apt-get install clang-format-11"
-install_if_missing "cpplint" "pip3 install cpplint"
 install_if_missing "cppcheck" "sudo apt-get install cppcheck"
-install_if_missing "hadolint" \
-  "sudo apt-get install wget" \
-  "sudo wget -O /bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.8.0/hadolint-Linux-x86_64" \
-  "sudo chmod +x /bin/hadolint"
 install_if_missing "xmllint" "sudo apt-get install libxml2-utils"
+install_if_missing "ruby" "sudo apt-get install ruby-full"
+if ! command_exists "docker"; then
+  echo "Please install Docker to lint Dockerfiles, or skip this hook with SKIP=hadolint-docker."
+fi
 
 # Enable pre-commit for wavemap
 pushd "$(dirname "$0")/../../" >> /dev/null || exit 1 # Enter wavemap's home directory

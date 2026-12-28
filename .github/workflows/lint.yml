@@ -17,16 +17,19 @@ concurrency:
 jobs:
   pre-commit:
     name: Pre-commit
-    runs-on: ubuntu-22.04 # Newer versions do not package clang-format-11
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
       - name: Install pre-commit's dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -q -y --no-install-recommends git python3-pip clang-format-11 cppcheck libxml2-utils wget
-          pip3 install pre-commit cpplint
-          sudo wget -O /bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.8.0/hadolint-Linux-x86_64
-          sudo chmod +x /bin/hadolint
+          sudo apt-get install -q -y --no-install-recommends cppcheck libxml2-utils
+          python -m pip install pre-commit
 
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

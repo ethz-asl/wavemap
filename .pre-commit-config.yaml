@@ -5,7 +5,7 @@ default_language_version:
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - name: Trim trailing whitespaces
         id: trailing-whitespace
@@ -30,32 +30,35 @@ repos:
         id: check-merge-conflict
 
   - repo: https://github.com/google/yapf
-    rev: v0.40.2
+    rev: v0.43.0
     hooks:
       - name: Format python files with yapf
         id: yapf
 
   - repo: https://github.com/PyCQA/pylint
-    rev: v3.1.0
+    rev: v4.2.1
     hooks:
       - name: Lint python files with pylint
         id: pylint
         args: [ --rcfile=tooling/git_hook_configs/.pylintrc ]
 
-  - repo: local
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.8
     hooks:
       - name: Format C++ files with clang-format
         id: clang-format
-        language: system
-        files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
-        entry: clang-format-11 -i
-        args: [ -style=file ]
+        types_or: [ c, c++ ]
+
+  - repo: https://github.com/cpplint/cpplint
+    rev: 2.0.2
+    hooks:
       - name: Check C++ file style with cpplint
         id: cpplint
-        language: python
         files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
-        entry: cpplint
         args: [ "--verbose=3" ]
+
+  - repo: local
+    hooks:
       - name: Check C++ file correctness with cppcheck
         id: cppcheck
         description: Check correctness of C code using cppcheck.
@@ -63,11 +66,13 @@ repos:
         files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
         entry: cppcheck --error-exitcode=1
         args: [ --std=c++17, --language=c++, --force, --quiet,
-                --library=googletest, --library=tooling/cppcheck/gazebo,
+                --library=googletest, --library=qt,
+                --library=tooling/cppcheck/gazebo,
                 "--enable=warning,performance,portability",
                 "--suppress=constStatement",
                 "--suppress=syntaxError:*test/*/test_*.cc",
                 "--suppress=assignBoolToPointer:library/python/*",
+                "--suppress=unknownMacro:library/python/*",
                 "--suppress=nullPointer:*/visuals/cell_layer.cc",
                 "--suppress=uninitMemberVar:*/query/query_accelerator.h"]
 
@@ -83,20 +88,22 @@ repos:
         additional_dependencies: [ pyyaml>=5.1 ]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.10.0.1
+    rev: v0.12.0.1
     hooks:
       - name: Check shell scripts with shellcheck
         id: shellcheck
 
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.12.0
+    rev: v2.18.0
     hooks:
       - name: Lint dockerfiles with hadolint
-        id: hadolint
+        id: hadolint-docker
+        # NOTE: The hook defaults to the latest image. Keep the tag in sync with rev.
+        entry: ghcr.io/hadolint/hadolint:v2.18.0 hadolint
         args: [ --config=tooling/git_hook_configs/.hadolint.yaml ]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.28.2
+    rev: 0.40.0
     hooks:
       - name: Check GitHub workflow file schema conformance
         id: check-github-workflows
@@ -111,14 +118,14 @@ repos:
         args: [ --schemafile=tooling/schemas/wavemap/wavemap_config.json ]
 
   - repo: https://github.com/markdownlint/markdownlint
-    rev: v0.12.0
+    rev: v0.13.0 # From v0.15 on, the hook compiles its own Ruby
     hooks:
       - name: Lint markdown files with markdownlint
         id: markdownlint
         args: [ --rules="~MD013" ]
 
   - repo: https://github.com/rstcheck/rstcheck
-    rev: v6.2.0
+    rev: v6.3.1
     hooks:
       - name: Check syntax of reStructuredText
         id: rstcheck
