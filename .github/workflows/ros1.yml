@@ -20,6 +20,7 @@ env:
 
 permissions:
   contents: read
+  packages: read # To pull the CI container
 
 jobs:
   workspace-container:
