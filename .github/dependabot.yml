@@ -7,3 +7,10 @@ updates:
     groups:
       github-actions:
         patterns: [ "*" ]
+  - package-ecosystem: pip
+    directory: /docs
+    schedule:
+      interval: monthly
+    groups:
+      docs:
+        patterns: [ "*" ]
