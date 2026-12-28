@@ -17,16 +17,16 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(DepthImageTopicInputConfig,
-                      (topic_name)
-                      (topic_queue_length)
-                      (measurement_integrator_names)
-                      (processing_retry_period)
-                      (max_wait_for_pose)
-                      (sensor_frame_id)
-                      (image_transport_hints)
-                      (depth_scale_factor)
-                      (time_offset)
-                      (projected_pointcloud_topic_name));
+                       topic_name,
+                       topic_queue_length,
+                       measurement_integrator_names,
+                       processing_retry_period,
+                       max_wait_for_pose,
+                       sensor_frame_id,
+                       image_transport_hints,
+                       depth_scale_factor,
+                       time_offset,
+                       projected_pointcloud_topic_name);
 
 bool DepthImageTopicInputConfig::isValid(bool verbose) const {
   bool all_valid = true;

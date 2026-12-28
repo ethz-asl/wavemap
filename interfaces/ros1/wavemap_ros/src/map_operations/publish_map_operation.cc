@@ -11,9 +11,9 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(PublishMapOperationConfig,
-                      (once_every)
-                      (max_num_blocks_per_msg)
-                      (topic));
+                       once_every,
+                       max_num_blocks_per_msg,
+                       topic);
 
 bool PublishMapOperationConfig::isValid(bool verbose) const {
   bool all_valid = true;

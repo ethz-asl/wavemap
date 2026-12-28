@@ -2,10 +2,10 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(ContinuousRayConfig,
-                      (range_sigma)
-                      (scaling_free)
-                      (scaling_occupied)
-                      (beam_selector_type));
+                       range_sigma,
+                       scaling_free,
+                       scaling_occupied,
+                       beam_selector_type);
 
 bool ContinuousRayConfig::isValid(bool verbose) const {
   bool is_valid = true;

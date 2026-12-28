@@ -2,9 +2,9 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(CircularProjectorConfig,
-                      (min_angle)
-                      (max_angle)
-                      (num_cells));
+                       min_angle,
+                       max_angle,
+                       num_cells);
 
 bool CircularProjectorConfig::isValid(bool verbose) const {
   bool is_valid = true;

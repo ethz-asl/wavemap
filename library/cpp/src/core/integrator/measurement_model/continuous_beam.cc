@@ -2,11 +2,11 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(ContinuousBeamConfig,
-                      (angle_sigma)
-                      (range_sigma)
-                      (scaling_free)
-                      (scaling_occupied)
-                      (beam_selector_type));
+                       angle_sigma,
+                       range_sigma,
+                       scaling_free,
+                       scaling_occupied,
+                       beam_selector_type);
 
 bool ContinuousBeamConfig::isValid(bool verbose) const {
   bool is_valid = true;

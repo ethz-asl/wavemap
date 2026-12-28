@@ -4,9 +4,9 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(MapBaseConfig,
-                      (min_cell_width)
-                      (min_log_odds)
-                      (max_log_odds));
+                       min_cell_width,
+                       min_log_odds,
+                       max_log_odds);
 
 bool MapBaseConfig::isValid(bool verbose) const {
   bool is_valid = true;

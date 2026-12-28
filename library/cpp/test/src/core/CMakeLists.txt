@@ -3,6 +3,7 @@ add_executable(test_wavemap_core)
 target_include_directories(test_wavemap_core PRIVATE
     ${PROJECT_SOURCE_DIR}/test/include)
 target_sources(test_wavemap_core PRIVATE
+    config/test_config_base.cc
     data_structure/test_aabb.cc
     data_structure/test_image.cc
     data_structure/test_ndtree.cc
@@ -30,6 +31,7 @@ target_sources(test_wavemap_core PRIVATE
     utils/math/test_approximate_trigonometry.cc
     utils/math/test_int_math.cc
     utils/math/test_tree_math.cc
+    utils/meta/test_preprocessor.cc
     utils/neighbors/test_adjacency.cc
     utils/neighbors/test_grid_adjacency.cc
     utils/neighbors/test_grid_neighborhood.cc
