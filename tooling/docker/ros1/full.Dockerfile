@@ -44,7 +44,7 @@ ENV ROS_HOME=$ROS_HOME
 # hadolint ignore=DL3008
 RUN apt-get update && \
     apt-get install -q -y --no-install-recommends git python3-catkin-tools ccache libopencv-viz-dev libtool && \
-    rosdep update && \
+    rosdep update --include-eol-distros && \
     rosdep install --from-paths src --ignore-src -q -y && \
     rm -rf /var/lib/apt/lists/*
 
