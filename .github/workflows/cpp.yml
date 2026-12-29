@@ -1,6 +1,8 @@
 name: C++ API
 
 on:
+  push:
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
