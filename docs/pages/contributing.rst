@@ -31,7 +31,7 @@ If you would like to contribute a new feature, please open a corresponding `feat
 
 Coding standards
 ****************
-This project follows the `Google Style Guide <https://google.github.io/styleguide/cppguide.html>`_ for C++.
+This project follows the Google Style Guides for `C++ <https://google.github.io/styleguide/cppguide.html>`__ and `Python <https://google.github.io/styleguide/pyguide.html>`__.
 
 To maintain code quality, we use the `pre-commit <https://pre-commit.com/>`_ framework to automatically format, lint, and perform basic code checks. You can install pre-commit together with the dependencies required to run all of wavemap's checks with::
 
