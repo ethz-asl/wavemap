@@ -1,99 +1,49 @@
-# Description
+<!--
+The title and description become the commit message,
+so keep them short and useful to future readers.
+Please delete these hints before submitting.
 
-Thank you for opening a PR! Please summarize the changes in 1–2 sentences.
+Post anything that's only relevant to reviewers as a PR comment,
+ideally on the corresponding lines:
+where to focus, open questions, PRs this builds on, logs or screenshots.
 
-## Type of change
+Planning a larger feature? Please open a feature request first.
+-->
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that causes existing functionality to not work as expected)
-- [ ] Other (please describe):
+# Problem
 
-## Detailed Summary
+<!--
+Why is this change needed?
+Link related issues ("Fixes #123").
+-->
 
-Provide the motivation, context, and links to any related issues, PRs, or documentation:
+# Solution
 
-- Motivation: Why is this change necessary?
-- Context: How does it fit into wavemap's functionality?
-- Related issues/PRs: Fixes # (issue) / Links to other PRs
+<!--
+What changes, at a high level?
+Mention known limitations, and any alternative a reviewer is likely to suggest,
+with the reason you didn't choose it.
+-->
 
-## API Changes
+# User-facing changes
 
-List any changes to wavemap's APIs to help users update their code. Write "None" if there are no changes.
+<!--
+Describe API, parameter, default and behavior changes.
+Mark breaking changes and explain how to migrate.
+Delete the interfaces that aren't affected.
+If users won't notice any changes, replace the whole list with "None".
+We reuse this in the changelogs, so you don't need to edit those yourself.
+-->
 
-### C++ API:
-
-*
-
-### Python API:
-
-*
-
-### ROS1 Interface:
-
-*
-
-## Review Notes
-
-Is there anything specific the reviewers should focus on, or are there unresolved questions? Mention them here.
+- C++:
+- Python:
+- ROS1:
 
 # Testing
 
-### Automated Tests
-
-Have you added or modified unit tests to verify these changes? If not, let us know if you'd like assistance.
-
-### Manual Tests
-
-If manual tests were performed to verify these changes, describe them here and include instructions to reproduce them.
-Describe test configurations where applicable.
-
-**System information (optional):**
-
-- CPU: [e.g., Intel i9-9900K]
-- GPU: [e.g., Nvidia RTX 2080Ti]
-- RAM: [e.g., 32GB]
-- OS: [e.g., Ubuntu 20.04]
-- API: [e.g., C++, Python, ROS1]
-- Installation: [e.g., pre-built Docker, local CMake, Pip, catkin]
-
-**Runtime information (optional):**
-
-- Launch file: [e.g., Link or GitHub Gist]
-- Config file: [e.g., Link or GitHub Gist]
-- Dataset name (if public): [e.g., Newer College Cloister]
-- Custom setup (for private datasets, or live usage):
-    - Depth sensor: [e.g., Livox MID360 LiDAR]
-    - Pose source: [e.g., Odometry from FastLIO2]
-
-For performance or accuracy-related changes, include the above system and runtime information and describe:
-
-- **Performance (optional)**
-    - Measured operation: [e.g. serializing the map, performing 1M queries, processing dataset X]
-    - Metrics [e.g., CPU time, wall time, total RAM usage]
-- **Accuracy (optional)**
-    - Metrics: [e.g., AUC, accuracy, recall]
-- **Summary of changes**
-    - What metrics improved and by how much?
-    - Did any metrics worsen?
-
-### Benchmarks (To be completed by maintainers)
-
-We will rerun wavemap's benchmarks and report the results here to validate there are no general performance/accuracy regressions.
-
-# Checklist
-
-General
-
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have added or updated tests as required
-- [ ] Any required changes in dependencies have been committed and pushed
-
-Documentation (where applicable)
-
-- [ ] I have updated the installation instructions (in docs/pages/installation)
-- [ ] I have updated the code's inline API documentation (e.g., docstrings)
-- [ ] I have updated the parameter documentation (in docs/pages/parameters)
-- [ ] I have updated/extended the tutorials (in docs/pages/tutorials)
+<!--
+Summarize what you checked beyond CI, on which setup or dataset,
+and what is still untested.
+For performance or accuracy changes, add before/after numbers.
+If CI covers everything, just write "CI".
+-->
