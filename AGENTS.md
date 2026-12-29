@@ -1,6 +1,6 @@
 # Wavemap agent instructions
 
-Wavemap is a fast multi-resolution volumetric mapping library. Robots plan and avoid collisions with its maps, so silently wrong map values are worse than a crash or a slow update.
+Wavemap is a fast multi-resolution volumetric mapping library. Robots plan and avoid collisions with its maps, so silently wrong map values are worse than a slow update.
 
 ## Repository layout
 
@@ -22,7 +22,7 @@ Run these from the repository root:
 
 ```bash
 # C++
-cmake -S library/cpp -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=ON -DDCHECK_ALWAYS_ON=ON
+cmake -S library/cpp -B build -DENABLE_TESTING=ON -DDCHECK_ALWAYS_ON=ON
 cmake --build build --parallel "$(nproc)"
 (cd build/test && ctest --output-on-failure --no-tests=error --parallel "$(nproc)")
 
@@ -35,11 +35,9 @@ pre-commit run --all
 ```
 
 - The test option is `ENABLE_TESTING`, not `BUILD_TESTING`. Run `ctest` in `build/test`; it finds no tests in `build`.
-- Always set the build type. Without one, CMake builds without optimization.
-- Always limit `--parallel`. Unlimited builds run out of memory.
 - Leave out `DCHECK_ALWAYS_ON` when measuring performance. Release builds otherwise skip all `DCHECK`s.
 - Use `-DUSE_ASAN=ON`, `-DUSE_UBSAN=ON` or `-DUSE_TSAN=ON`, each in its own directory such as `build/asan`, for changes to memory handling, arithmetic or threading.
-- Binaries target the build machine's CPU (`-march=native`). For Valgrind or other machines, set `-DWAVEMAP_MARCH=x86-64-v3`.
+- Binaries target the build machine's CPU (`-march=native`). For Valgrind or other machines, set `-DUSE_MARCH=x86-64-v3`.
 - For ROS1 changes, run `tooling/scripts/build_and_test_all.sh` in a catkin workspace. It doesn't cover the Python bindings.
 - The hooks need `pre-commit` 3.2 or newer. If Docker isn't available, skip its linter with `SKIP=hadolint-docker`.
 
@@ -50,7 +48,7 @@ Follow the [Google C++ style guide](https://google.github.io/styleguide/cppguide
 ### Naming
 
 - **Functions use `camelCase`**, not Google's `PascalCase`: `getCellValue()`, `forEachLeaf()`.
-- As in Google's guide, types use `PascalCase`, variables `snake_case`, class data members `snake_case_`, and constants and enum values `kPascalCase`. Struct members have no trailing underscore.
+- As in Google's guide, types use `PascalCase`, variables and public struct members `snake_case`, private and protected class members `snake_case_`, and constants and enum values `kPascalCase`.
 - End template type parameters in `T`, as in `ConfigDerivedT`. Use lowercase for value parameters, as in `int dim`.
 - Prefix geometric variables with their frame, as in `W_start_point` or `C_cell_center`. `T_W_C` transforms points from frame `C` to frame `W`.
 - Give the unit or space in the name when it isn't obvious, as in `min_log_odds` or `cell_width_inv`.
@@ -70,7 +68,7 @@ Follow the [Google C++ style guide](https://google.github.io/styleguide/cppguide
 - Use `.h` and `.cc` files with include guards such as `WAVEMAP_CORE_MAP_MAP_BASE_H_`.
 - Put longer inline and template definitions in `impl/<name>_inl.h`, included at the end of the header.
 - Include what you use. Don't rely on headers that another dependency happens to include.
-- Document public APIs with Doxygen: `/** ... */` for classes and functions, `//!` for members. Include units and what happens for unknown space.
+- Document public APIs with Doxygen: `/** ... */` for classes and functions, `//!` for members. Include units.
 - Use `//` comments to explain why, not what. Mark surprising behavior with `// NOTE:`.
 - Log with `WAVEMAP_LOG(Warning) << ...` from `wavemap/core/utils/logging.h`.
 
@@ -78,8 +76,8 @@ Follow the [Google C++ style guide](https://google.github.io/styleguide/cppguide
 
 - Use `CHECK` and `DCHECK` only for internal invariants. They abort the program, including the user's Python interpreter or ROS node.
 - Validate files, configs, messages and Python arguments. On failure, log an error and return `nullptr`, `false` or an empty `std::optional`, like the existing code.
-- We plan to replace `CHECK`s with `tl::expected` return values. Don't rename the `CHECK` macros or build new infrastructure around them.
-- Don't throw from `ThreadPool` tasks. The integrators discard the futures, so exceptions would vanish.
+- We plan to replace all `CHECK`s with `tl::expected` return values. Don't rename the `CHECK` macros or build new infrastructure around them.
+- Never throw exceptions.
 
 ### Configs
 
@@ -179,7 +177,7 @@ Update the docs and examples in the same pull request as the code. Outdated inst
 
 - Never commit directly to `main`. Name branches `feature/<snake_case>`.
 - Write commit subjects in the imperative, such as "Fix rounding of negative indices".
-- Fill in `.github/pull_request_template.md` and delete its hints. The title and description become the commit message, so keep them short and put notes for reviewers in PR comments.
+- Fill in `.github/pull_request_template.md` and delete its hints. The title and description become the commit message once merged to `main`, so keep them short and put notes for reviewers in PR comments.
 - Don't edit changelogs or version numbers. `tooling/scripts/prepare_release.py` updates them at release time.
 - Pin GitHub Actions to a full commit SHA with a version comment, and give jobs the least permissions they need.
 - Branch protection matches CI job names. Point out any renamed job so a maintainer can update the required checks.
