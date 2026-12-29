@@ -36,6 +36,8 @@ The fastest way to include wavemap in an existing CMake project is to use FetchC
       SOURCE_SUBDIR library/cpp)
   FetchContent_MakeAvailable(wavemap)
 
+Wavemap is then compiled with your project's build type. For good performance, configure your project with ``-DCMAKE_BUILD_TYPE=Release``.
+
 Subdirectory
 ************
 The second option is to load wavemap's library into a subfolder of your project. This might be convenient if you expect to modify its code in the future:
@@ -66,6 +68,8 @@ You can then include it into your CMake project by adding the following lines to
 
   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/dependencies/wavemap/library/cpp
                    ${CMAKE_CURRENT_BINARY_DIR}/wavemap
+
+As with FetchContent, we recommend configuring your project with ``-DCMAKE_BUILD_TYPE=Release``.
 
 Docker
 ******

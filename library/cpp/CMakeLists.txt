@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 3.10)
 project(wavemap VERSION 2.2.1 LANGUAGES CXX)
 
+# Default to an optimized build, unless wavemap is loaded by another project
+if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR
+    AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  message(STATUS "No build type selected. Building wavemap in Release mode.")
+  set(CMAKE_BUILD_TYPE Release)
+endif ()
+
 # General options
 cmake_policy(SET CMP0077 NEW)
 cmake_policy(SET CMP0079 NEW)
