@@ -7,14 +7,20 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-docs:
-    name: Build
+    name: Build docs
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,6 +92,7 @@ jobs:
     if: startsWith(github.event.ref, 'refs/tags/v')
     needs: build-docs
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -107,6 +114,7 @@ jobs:
     if: github.ref == 'refs/heads/main' || startsWith(github.event.ref, 'refs/tags/v')
     needs: build-docs
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: write
