@@ -161,7 +161,7 @@ jobs:
       #       runners. We therefore target x86-64-v3, which only goes up to AVX2.
       - name: Configure CMake
         working-directory: ${{github.workspace}}
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=ON -DWAVEMAP_MARCH=x86-64-v3 library/cpp
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=ON -DUSE_MARCH=x86-64-v3 library/cpp
 
       - name: Build tests
         working-directory: ${{github.workspace}}
