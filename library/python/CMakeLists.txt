@@ -37,9 +37,10 @@ if (NOT TARGET wavemap::wavemap_core)
                      ${CMAKE_CURRENT_BINARY_DIR}/wavemap)
   else ()
     message(
-      ERROR "Can not load wavemap C++ library sources. Are you using an old "
-      "version of pip? If so, retry after upgrading with "
-      "\"python3 -m pip install --upgrade pip\".")
+      FATAL_ERROR
+        "Can not load wavemap C++ library sources. Are you using an old "
+        "version of pip? If so, retry after upgrading with "
+        "\"python3 -m pip install --upgrade pip\".")
   endif ()
 endif ()
 
