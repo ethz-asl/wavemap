@@ -11,7 +11,9 @@ if (tracy_FOUND)
 endif ()
 
 # Set sources
-target_sources(wavemap_core PRIVATE
+target_sources(
+  wavemap_core
+  PRIVATE
     config/string_list.cc
     config/value_with_unit.cc
     integrator/measurement_model/continuous_beam.cc
@@ -56,14 +58,17 @@ target_sources(wavemap_core PRIVATE
 # Support installs
 if (GENERATE_WAVEMAP_INSTALL_RULES)
   # Mark headers for installation
-  install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/wavemap/core/
-      DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wavemap/core
-      FILES_MATCHING PATTERN "*.h")
+  install(
+    DIRECTORY ${PROJECT_SOURCE_DIR}/include/wavemap/core/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wavemap/core
+    FILES_MATCHING
+    PATTERN "*.h")
 
   # Mark target for installation and add it to the CMake exports file
-  install(TARGETS wavemap_core
-      EXPORT wavemap-targets
-      LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-      ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-      RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(
+    TARGETS wavemap_core
+    EXPORT wavemap-targets
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif ()

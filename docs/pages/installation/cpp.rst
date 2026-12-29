@@ -67,7 +67,7 @@ You can then include it into your CMake project by adding the following lines to
 .. code-block:: cmake
 
   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/dependencies/wavemap/library/cpp
-                   ${CMAKE_CURRENT_BINARY_DIR}/wavemap
+                   ${CMAKE_CURRENT_BINARY_DIR}/wavemap)
 
 As with FetchContent, we recommend configuring your project with ``-DCMAKE_BUILD_TYPE=Release``.
 

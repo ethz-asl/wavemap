@@ -12,16 +12,16 @@ set(Eigen3_INCLUDE_DIRS ${EIGEN3_INCLUDE_DIR})
 
 # Register catkin package
 catkin_package(
-    INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp/include
-    LIBRARIES wavemap_core wavemap_io wavemap_pipeline
-    DEPENDS Eigen3
-    CFG_EXTRAS
+  INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp/include
+  LIBRARIES wavemap_core wavemap_io wavemap_pipeline
+  DEPENDS Eigen3
+  CFG_EXTRAS
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp/cmake/wavemap-extras.cmake)
 
 # Load the library
 set(GENERATE_WAVEMAP_INSTALL_RULES OFF)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp
-    ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME})
+                 ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME})
 
 # Include the library's tests in catkin's run_tests target
 include(cmake/append_to_catkin_tests.cmake)
@@ -30,12 +30,14 @@ append_to_catkin_tests(test_wavemap_core)
 
 # Support installs
 # Mark targets for installation
-install(TARGETS wavemap_core wavemap_io wavemap_pipeline
-    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-    LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(
+  TARGETS wavemap_core wavemap_io wavemap_pipeline
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 # Mark headers for installation
-install(DIRECTORY
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp/include/wavemap/
-    DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
-    FILES_MATCHING PATTERN "*.h")
+install(
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp/include/wavemap/
+  DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
+  FILES_MATCHING
+  PATTERN "*.h")

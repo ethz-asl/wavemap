@@ -81,7 +81,7 @@ repos:
     hooks:
       - name: Format CMake files with cmake-format
         id: cmake-format
-        args: [ --config-files, tooling/git_hook_configs/.cmake-format.yaml ]
+        args: [ --in-place, --config-files, tooling/git_hook_configs/.cmake-format.yaml, -- ]
         additional_dependencies: [ pyyaml>=5.1 ]
       - name: Lint CMake files with cmake-lint
         id: cmake-lint

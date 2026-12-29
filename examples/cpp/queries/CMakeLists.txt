@@ -13,8 +13,8 @@ target_link_libraries(accelerated_queries PUBLIC wavemap::wavemap_core)
 
 add_executable(nearest_neighbor_interpolation nearest_neighbor_interpolation.cc)
 set_wavemap_target_properties(nearest_neighbor_interpolation)
-target_link_libraries(nearest_neighbor_interpolation PUBLIC
-    wavemap::wavemap_core)
+target_link_libraries(nearest_neighbor_interpolation
+                      PUBLIC wavemap::wavemap_core)
 
 add_executable(trilinear_interpolation trilinear_interpolation.cc)
 set_wavemap_target_properties(trilinear_interpolation)

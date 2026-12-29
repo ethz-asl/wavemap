@@ -13,8 +13,8 @@ if ("$ENV{ROS_VERSION}" STREQUAL "1")
   # In this mode, introspection is available for the C++ lib and ROS1 interface
 
   # Include the catkin workspace's include dir, e.g. for ros msg definitions
-  execute_process(COMMAND catkin locate --devel
-      OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE CATKIN_WS_DEVEL_PATH)
+  execute_process(COMMAND catkin locate --devel OUTPUT_STRIP_TRAILING_WHITESPACE
+                  OUTPUT_VARIABLE CATKIN_WS_DEVEL_PATH)
   include_directories(${CATKIN_WS_DEVEL_PATH}/include)
 
   # ROS interfaces and tooling
