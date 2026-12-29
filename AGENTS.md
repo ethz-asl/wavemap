@@ -31,7 +31,7 @@ python -m pip install -v './library/python[test]'
 pytest -rAv ./library/python/
 
 # Linters and formatters (stage new files first)
-pre-commit run --all
+pre-commit run --all-files
 ```
 
 - The test option is `ENABLE_TESTING`, not `BUILD_TESTING`. Run `ctest` in `build/test`; it finds no tests in `build`.
