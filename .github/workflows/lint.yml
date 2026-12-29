@@ -4,10 +4,13 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   pre-commit:
     name: Pre-commit
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-22.04 # Newer versions do not package clang-format-11
     steps:
       - name: Install pre-commit's dependencies
         run: |
@@ -18,7 +21,7 @@ jobs:
           sudo chmod +x /bin/hadolint
 
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # NOTE: This has to be done after installing pre-commit, s.t. the
         #       pre-commit hooks are automatically initialized.
 
@@ -26,7 +29,7 @@ jobs:
         run: echo "PRE_COMMIT_PYTHON_VERSION=$(python -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
 
       - name: Setup pre-commit cache sharing
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
           key: pre-commit|${{ env.PRE_COMMIT_PYTHON_VERSION }}|${{ hashFiles('.pre-commit-config.yaml') }}

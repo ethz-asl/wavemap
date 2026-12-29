@@ -38,7 +38,7 @@ def test_batched_multi_resolution_queries():
     cell_indices = np.concatenate((cell_heights, cell_positions), axis=1)
     cell_values = test_map.get_cell_values(cell_indices)
     for cell_idx in range(cell_positions.shape[0]):
-        cell_index = wave.OctreeIndex(cell_heights[cell_idx],
+        cell_index = wave.OctreeIndex(cell_heights[cell_idx, 0],
                                       cell_positions[cell_idx, :])
         cell_value = test_map.get_cell_value(cell_index)
         assert cell_values[cell_idx] == cell_value

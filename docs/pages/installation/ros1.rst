@@ -64,7 +64,7 @@ Make sure rosdep is initialized::
 Then install the remaining system dependencies using::
 
     cd ~/catkin_ws/src
-    rosdep update
+    rosdep update --include-eol-distros
     rosdep install -y --from-paths . --ignore-src
 
 Build all of wavemap's packages, including its ROS interface and the Rviz plugin used to visualize its maps, with::

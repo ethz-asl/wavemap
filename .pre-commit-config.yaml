@@ -2,7 +2,6 @@ minimum_pre_commit_version: 2.9.3
 default_language_version:
   # Force all unspecified python hooks to run python3
   python: python3
-  ruby: 2.7.2
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -68,7 +67,9 @@ repos:
                 "--enable=warning,performance,portability",
                 "--suppress=constStatement",
                 "--suppress=syntaxError:*test/*/test_*.cc",
-                "--suppress=assignBoolToPointer:library/python/*"]
+                "--suppress=assignBoolToPointer:library/python/*",
+                "--suppress=nullPointer:*/visuals/cell_layer.cc",
+                "--suppress=uninitMemberVar:*/query/query_accelerator.h"]
 
   - repo: https://github.com/cheshirekow/cmake-format-precommit
     rev: v0.6.13

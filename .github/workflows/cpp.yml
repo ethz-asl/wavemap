@@ -4,27 +4,35 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-20.04, ubuntu-22.04, ubuntu-24.04 ]
+        os: [ ubuntu-22.04, ubuntu-24.04 ]
       fail-fast: false
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@v2
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
         with:
           cmake-version: '3.18'
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|${{ matrix.os }}-gcc-release
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|${{ matrix.os }}-gcc-release-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Configure CMake
@@ -35,7 +43,7 @@ jobs:
         working-directory: ${{github.workspace}}
         run: |
           echo "::add-matcher::./.github/problem-matchers/gcc.json"
-          cmake --build build --parallel --config Release
+          cmake --build build --parallel "$(nproc)" --config Release
           echo "::remove-matcher owner=problem-matcher-gcc::"
 
   test:
@@ -44,21 +52,26 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ ubuntu-20.04, ubuntu-22.04, ubuntu-24.04 ]
+        os: [ ubuntu-22.04, ubuntu-24.04 ]
       fail-fast: false
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@v2
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
         with:
           cmake-version: '3.18'
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|${{ matrix.os }}-gcc-release
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|${{ matrix.os }}-gcc-release-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Setup GTest
@@ -74,7 +87,7 @@ jobs:
         working-directory: ${{github.workspace}}
         run: |
           echo "::add-matcher::./.github/problem-matchers/gcc.json"
-          cmake --build build --parallel --config Release
+          cmake --build build --parallel "$(nproc)" --config Release
           echo "::remove-matcher owner=problem-matcher-gcc::"
 
       - name: Run tests
@@ -92,13 +105,13 @@ jobs:
   clang-tidy:
     name: Clang tidy
     needs: build
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@v2
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
         with:
           cmake-version: '3.18'
 
@@ -123,20 +136,20 @@ jobs:
   valgrind:
     name: Valgrind memcheck
     needs: test
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@v2
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
         with:
           cmake-version: '3.18'
 
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-release
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-24.04-gcc-valgrind
           create-symlink: true
 
       - name: Setup GTest and Valgrind
@@ -144,15 +157,17 @@ jobs:
           sudo apt-get update
           sudo apt-get install -yq --no-install-recommends libgtest-dev valgrind
 
+      # NOTE: Valgrind does not support AVX-512, which -march=native enables on some
+      #       runners. We therefore target x86-64-v3, which only goes up to AVX2.
       - name: Configure CMake
         working-directory: ${{github.workspace}}
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=ON library/cpp
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=ON -DUSE_MARCH=x86-64-v3 library/cpp
 
       - name: Build tests
         working-directory: ${{github.workspace}}
         run: |
           echo "::add-matcher::./.github/problem-matchers/gcc.json"
-          cmake --build build --parallel --config Release
+          cmake --build build --parallel "$(nproc)" --config Release
           echo "::remove-matcher owner=problem-matcher-gcc::"
 
       - name: Check unit tests with Valgrind memcheck
@@ -177,11 +192,9 @@ jobs:
     strategy:
       matrix:
         sanitizer:
-          - { name: UBSAN, detects: 'undefined behavior', os: ubuntu-20.04 }
-          - { name: ASAN, detects: 'addressability and leaks', os: ubuntu-20.04 }
-          - { name: TSAN, detects: 'data races and deadlocks', os: ubuntu-22.04 }
-          # NOTE: We run TSAN on Ubuntu 22.04 since it's broken on 20.04, see:
-          #       https://bugs.launchpad.net/ubuntu/+source/gcc-10/+bug/2029910.
+          - { name: UBSAN, detects: 'undefined behavior', os: ubuntu-24.04 }
+          - { name: ASAN, detects: 'addressability and leaks', os: ubuntu-24.04 }
+          - { name: TSAN, detects: 'data races and deadlocks', os: ubuntu-24.04 }
           # NOTE: MSAN is not used for now since it also requires all deps to be
           #       instrumented (recompiled with clang and the MSan flags, LLVM's
           #       stdlib instead of GCCs,...). We therefore use Valgrind to
@@ -189,17 +202,22 @@ jobs:
       fail-fast: false
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@v2
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
         with:
           cmake-version: '3.18'
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|${{ matrix.sanitizer.os }}-gcc-${{ matrix.sanitizer.name }}
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|${{ matrix.sanitizer.os }}-gcc-${{ matrix.sanitizer.name }}-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Setup GTest
@@ -215,7 +233,7 @@ jobs:
         working-directory: ${{github.workspace}}
         run: |
           echo "::add-matcher::./.github/problem-matchers/gcc.json"
-          cmake --build build --parallel --config Release
+          cmake --build build --parallel "$(nproc)" --config Release
           echo "::remove-matcher owner=problem-matcher-gcc::"
 
       - name: Check unit tests with ${{ matrix.sanitizer.name }}

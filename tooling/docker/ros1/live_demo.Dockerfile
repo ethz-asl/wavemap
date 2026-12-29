@@ -39,7 +39,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 # hadolint ignore=DL3008
 RUN apt-get update && \
     apt-get install -q -y --no-install-recommends ros-noetic-image-proc tmux && \
-    rosdep update && \
+    rosdep update --include-eol-distros && \
     rosdep install --from-paths src --ignore-src \
            --skip-keys="numpy_eigen catkin_boost_python_buildtool" -q -y && \
     rm -rf /var/lib/apt/lists/*

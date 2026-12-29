@@ -18,10 +18,17 @@ env:
   CCACHE_DIR: /home/ci/ccache
   PRE_COMMIT_DIR: /home/ci/pre-commit
 
+permissions:
+  contents: read
+  packages: read # To pull the CI container
+
 jobs:
   workspace-container:
     name: Build ROS1 container
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     outputs:
       image: ${{ steps.ref-names.outputs.ci_image }}
     steps:
@@ -32,22 +39,22 @@ jobs:
           echo "ci_image=${{ env.DOCKER_REGISTRY }}/ethz-asl/${{ env.DOCKER_CI_IMAGE_NAME }}:${{ github.sha }}" >> $GITHUB_OUTPUT
 
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: ${{ env.REPOSITORY_NAME }}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to ${{ env.DOCKER_REGISTRY }} registry
-        uses: docker/login-action@v3.3.0
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.DOCKER_REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         env:
           DOCKER_BUILD_SUMMARY: false
           DOCKER_BUILD_RECORD_UPLOAD: false
@@ -69,7 +76,7 @@ jobs:
         run: docker run --rm ${{ steps.ref-names.outputs.ci_image }}
 
       - name: Push the CI image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         env:
           DOCKER_BUILD_SUMMARY: false
           DOCKER_BUILD_RECORD_UPLOAD: false
@@ -89,13 +96,13 @@ jobs:
       - name: Generate release image metadata
         if: startsWith(github.event.ref, 'refs/tags/v')
         id: meta
-        uses: docker/metadata-action@9ec57ed1fcdbf14dcef7dfbe97b2010124a938b7
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.DOCKER_REGISTRY }}/ethz-asl/${{ env.DOCKER_RELEASE_IMAGE_NAME }}
 
       - name: Publish the release image
         if: startsWith(github.event.ref, 'refs/tags/v')
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         env:
           DOCKER_BUILD_SUMMARY: false
           DOCKER_BUILD_RECORD_UPLOAD: false
@@ -116,20 +123,25 @@ jobs:
   build:
     name: Build
     needs: workspace-container
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     container:
       image: ${{ needs.workspace-container.outputs.image }}
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # NOTE: Even though the repo is already present in the container, we
         #       also need to check it out at GitHub Actions' preferred location
         #       for private actions and problem matchers to work.
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Build all wavemap packages
@@ -143,20 +155,25 @@ jobs:
   install:
     name: Install
     needs: [ workspace-container, build ]
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     container:
       image: ${{ needs.workspace-container.outputs.image }}
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # NOTE: Even though the repo is already present in the container, we
         #       also need to check it out at GitHub Actions' preferred location
         #       for private actions and problem matchers to work.
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Enable catkin install mode
@@ -178,20 +195,25 @@ jobs:
   test:
     name: Test
     needs: [ workspace-container, build ]
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     container:
       image: ${{ needs.workspace-container.outputs.image }}
     steps:
       - name: Fetch the package's repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # NOTE: Even though the repo is already present in the container, we
         #       also need to check it out at GitHub Actions' preferred location
         #       for private actions and problem matchers to work.
 
+      # NOTE: We compile with -march=native, but ccache doesn't distinguish between
+      #       CPUs. Without this, it would reuse objects the runner can't execute.
+      - name: Get CPU target for ccache key
+        run: echo "CPU_TARGET=$(gcc -march=native -Q --help=target | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1
+          key: ${{ secrets.CCACHE_CACHE_VERSION }}|ubuntu-20.04-gcc-ros1-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Build regular code
