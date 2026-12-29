@@ -21,16 +21,11 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        os: [ ubuntu-22.04, ubuntu-24.04 ]
+        os: [ ubuntu-22.04, ubuntu-24.04, ubuntu-26.04 ]
       fail-fast: false
     steps:
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
-        with:
-          cmake-version: '3.18'
 
       # NOTE: We compile with -march=native, but ccache doesn't distinguish between
       #       CPUs. Without this, it would reuse objects the runner can't execute.
@@ -71,11 +66,6 @@ jobs:
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
-        with:
-          cmake-version: '3.18'
-
       - name: Setup clang-tidy and system deps
         run: |
           sudo apt-get update
@@ -102,11 +92,6 @@ jobs:
     steps:
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
-        with:
-          cmake-version: '3.18'
 
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
@@ -166,11 +151,6 @@ jobs:
     steps:
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup CMake
-        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
-        with:
-          cmake-version: '3.18'
 
       # NOTE: We compile with -march=native, but ccache doesn't distinguish between
       #       CPUs. Without this, it would reuse objects the runner can't execute.
