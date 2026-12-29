@@ -60,7 +60,7 @@ param::Array toParamArray(  // NOLINT
   param::Array array;
   array.reserve(xml_rpc_value.size());
   for (int idx = 0; idx < xml_rpc_value.size(); ++idx) {  // NOLINT
-    array.template emplace_back(toParamValue(xml_rpc_value[idx]));
+    array.emplace_back(toParamValue(xml_rpc_value[idx]));
   }
   return array;
 }
