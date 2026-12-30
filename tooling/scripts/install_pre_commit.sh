@@ -23,8 +23,9 @@ install_if_missing() {
 }
 
 # Install pre-commit
-install_if_missing "pip3" "sudo apt-get install -y python3-pip" "source $HOME/.profile"
-install_if_missing "pre-commit" "pip3 install pre-commit"
+install_if_missing "pipx" "sudo apt-get install -y pipx"
+install_if_missing "pre-commit" "pipx install pre-commit"
+export PATH="$PATH:$HOME/.local/bin" # In case pipx's default directory isn't on the PATH yet
 
 # Install system packages we use in our pre-commit hooks
 if ! command_exists "docker"; then

@@ -20,16 +20,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.12'
-
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Get python version for pre-commit cache
-        run: echo "PRE_COMMIT_PYTHON_VERSION=$(python -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
+        run: echo "PRE_COMMIT_PYTHON_VERSION=$(python3 -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
 
       - name: Setup pre-commit cache sharing
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -38,9 +33,7 @@ jobs:
           key: pre-commit|${{ env.PRE_COMMIT_PYTHON_VERSION }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Install pre-commit and its dependencies
-        run: |
-          sudo apt-get update
-          ./tooling/scripts/install_pre_commit.sh
+        run: ./tooling/scripts/install_pre_commit.sh
 
       - name: Run the pre-commit hooks
         shell: bash
