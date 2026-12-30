@@ -12,8 +12,7 @@ GenerateRandomCoefficientsArray() {
   typename HaarCoefficients<ValueT, dim>::CoefficientsArray coefficients_array;
   std::generate(coefficients_array.begin(), coefficients_array.end(),
                 [&random_number_generator]() {
-                  return random_number_generator.template getRandomRealNumber(
-                      -1e2, 1e2);
+                  return random_number_generator.getRandomRealNumber(-1e2, 1e2);
                 });
   return coefficients_array;
 }
@@ -76,9 +75,9 @@ template <typename ValueT, int dim>
 static void ForwardSingleChildTransform(benchmark::State& state) {
   RandomNumberGenerator random_number_generator;
   const typename HaarCoefficients<ValueT, dim>::Scale child_scale =
-      random_number_generator.template getRandomRealNumber(-1e2, 1e2);
+      random_number_generator.getRandomRealNumber(-1e2, 1e2);
   const NdtreeIndexRelativeChild child_idx =
-      random_number_generator.template getRandomInteger(
+      random_number_generator.getRandomInteger(
           0, HaarCoefficients<ValueT, dim>::kNumCoefficients - 1);
 
   for (auto _ : state) {
@@ -91,9 +90,9 @@ template <typename ValueT, int dim>
 static void ForwardSingleChildMemberTransform(benchmark::State& state) {
   RandomNumberGenerator random_number_generator;
   const typename HaarCoefficients<ValueT, dim>::Scale child_scale =
-      random_number_generator.template getRandomRealNumber(-1e2, 1e2);
+      random_number_generator.getRandomRealNumber(-1e2, 1e2);
   const NdtreeIndexRelativeChild child_idx =
-      random_number_generator.template getRandomInteger(
+      random_number_generator.getRandomInteger(
           0, HaarCoefficients<ValueT, dim>::kNumCoefficients - 1);
 
   for (auto _ : state) {
@@ -120,7 +119,7 @@ static void BackwardSingleChildTransform(benchmark::State& state) {
   typename HaarCoefficients<ValueT, dim>::Parent parent(
       GenerateRandomCoefficientsArray<ValueT, dim>());
   const NdtreeIndexRelativeChild child_idx =
-      random_number_generator.template getRandomInteger(
+      random_number_generator.getRandomInteger(
           0, HaarCoefficients<ValueT, dim>::kNumCoefficients - 1);
 
   for (auto _ : state) {
@@ -135,7 +134,7 @@ static void BackwardSingleChildMemberTransform(benchmark::State& state) {
   typename HaarCoefficients<ValueT, dim>::Parent parent(
       GenerateRandomCoefficientsArray<ValueT, dim>());
   const NdtreeIndexRelativeChild child_idx =
-      random_number_generator.template getRandomInteger(
+      random_number_generator.getRandomInteger(
           0, HaarCoefficients<ValueT, dim>::kNumCoefficients - 1);
 
   for (auto _ : state) {

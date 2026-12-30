@@ -19,7 +19,7 @@ void SubtreeIterator<NodeT, TraversalOrder::kDepthFirstPreorder>::
     for (int child_idx = NodeT::kNumChildren - 1; 0 <= child_idx; --child_idx) {
       NodeT* child_ptr = parent_ptr->getChild(child_idx);
       if (child_ptr) {
-        upcoming_nodes_.template emplace_front(child_ptr);
+        upcoming_nodes_.emplace_front(child_ptr);
       }
     }
   }
@@ -60,15 +60,14 @@ void SubtreeIterator<NodeT, TraversalOrder::kDepthFirstPostorder>::
          child_idx < NodeT::kNumChildren; ++child_idx) {
       NodeT* child_ptr = parent_ptr->getChild(child_idx);
       if (child_ptr) {
-        upcoming_nodes_.template emplace_front(
-            StackElement{parent_ptr, child_idx});
+        upcoming_nodes_.emplace_front(StackElement{parent_ptr, child_idx});
         enqueueNodeAndFirstChildren(child_ptr);
         return;
       }
     }
   } else {
     // Otherwise, only enqueue the node itself
-    upcoming_nodes_.template emplace_front(
+    upcoming_nodes_.emplace_front(
         StackElement{parent_ptr, NodeT::kNumChildren});
   }
 }
@@ -91,7 +90,7 @@ void SubtreeIterator<NodeT, TraversalOrder::kBreadthFirst>::enqueueNodeChildren(
          child_idx < NodeT::kNumChildren; ++child_idx) {
       NodeT* child_ptr = parent_ptr->getChild(child_idx);
       if (child_ptr) {
-        upcoming_nodes_.template emplace_back(child_ptr);
+        upcoming_nodes_.emplace_back(child_ptr);
       }
     }
   }
