@@ -36,7 +36,7 @@ repos:
         id: yapf
 
   - repo: https://github.com/PyCQA/pylint
-    rev: v4.2.1
+    rev: v4.1.5 # Newest version that supports Python 3.10 (Ubuntu 22.04)
     hooks:
       - name: Lint python files with pylint
         id: pylint
@@ -90,7 +90,7 @@ repos:
         additional_dependencies: [ pyyaml>=5.1 ]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.12.0.1
+    rev: v0.11.0.1 # Newest version that supports Python 3.10 (Ubuntu 22.04)
     hooks:
       - name: Check shell scripts with shellcheck
         id: shellcheck
@@ -105,7 +105,7 @@ repos:
         args: [ --config=tooling/git_hook_configs/.hadolint.yaml ]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.40.0
+    rev: 0.38.2 # Newest version that supports Python 3.10 (Ubuntu 22.04)
     hooks:
       - name: Check GitHub workflow file schema conformance
         id: check-github-workflows
