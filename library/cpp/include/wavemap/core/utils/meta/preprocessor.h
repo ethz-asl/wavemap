@@ -1,11 +1,15 @@
 #ifndef WAVEMAP_CORE_UTILS_META_PREPROCESSOR_H_
 #define WAVEMAP_CORE_UTILS_META_PREPROCESSOR_H_
 
-// Concatenate two tokens, after macro-expanding them
+// Concatenate two tokens
+// NOTE: The extra _IMPL step is needed because the preprocessor does not expand
+//       macro arguments that are used directly with ##.
 #define WAVEMAP_PP_CAT(a, b) WAVEMAP_PP_CAT_IMPL(a, b)
 #define WAVEMAP_PP_CAT_IMPL(a, b) a##b
 
 // Count the number of arguments passed to a variadic macro (1 to 32)
+// The arguments push the numbers 32, 31, ..., 1 to the right, such that the
+// 33rd argument is always equal to the number of arguments that were passed.
 // NOTE: The trailing "unused" argument ensures the variadic part of
 //       WAVEMAP_PP_GET_ARG_33 is never empty, which C++17 does not allow.
 #define WAVEMAP_PP_NUM_ARGS(...)                                               \
@@ -19,6 +23,9 @@
   arg
 
 // Call macro(data, arg) for each argument passed to a variadic macro (1 to 32)
+// Macros cannot call themselves recursively, so there is one macro for each
+// number of arguments. Each one handles its first argument and passes the
+// remaining ones on to the next.
 #define WAVEMAP_PP_FOR_EACH(macro, data, ...)                            \
   WAVEMAP_PP_CAT(WAVEMAP_PP_FOR_EACH_, WAVEMAP_PP_NUM_ARGS(__VA_ARGS__)) \
   (macro, data, __VA_ARGS__)

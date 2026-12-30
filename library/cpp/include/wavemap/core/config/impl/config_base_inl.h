@@ -34,9 +34,21 @@ namespace wavemap {
                         __VA_ARGS__)                               \
   }
 
-#define DECLARE_CONFIG_MEMBERS(class_name, ...)                     \
-  ASSERT_ALL_CONFIG_MEMBERS_DECLARED(class_name, __VA_ARGS__)       \
-  ASSERT_ALL_CONFIG_MEMBER_TYPES_SUPPORTED(class_name, __VA_ARGS__) \
+/**
+ * Registers the members of a config struct derived from ConfigBase, so that
+ * they can be loaded from params and compared. Use it in the config's .cc file:
+ *
+ *     DECLARE_CONFIG_MEMBERS(MyConfig, first_member, second_member);
+ *
+ * The number of members must match ConfigBase's num_members template argument.
+ * At least 1 and at most 32 members are supported. To raise this limit, extend
+ * the macros in wavemap/core/utils/meta/preprocessor.h.
+ */
+#define DECLARE_CONFIG_MEMBERS(class_name, ...)                         \
+  static_assert(class_name::kNumMembers <= 32,                          \
+                "DECLARE_CONFIG_MEMBERS supports at most 32 members."); \
+  ASSERT_ALL_CONFIG_MEMBERS_DECLARED(class_name, __VA_ARGS__)           \
+  ASSERT_ALL_CONFIG_MEMBER_TYPES_SUPPORTED(class_name, __VA_ARGS__)     \
   GENERATE_CONFIG_MEMBER_MAP(class_name, __VA_ARGS__)
 
 namespace detail {

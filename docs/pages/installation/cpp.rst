@@ -91,7 +91,7 @@ To build wavemap's C++ Docker image, simply run:
 
       docker build --tag=wavemap_cpp --pull - <<< $(curl -s https://raw.githubusercontent.com/ethz-asl/wavemap/main/tooling/docker/cpp/debian.Dockerfile)
 
-This will create a local image on your machine containing the latest version of wavemap's C++ library. You can give the local image a different name by modifying the ``--tag=wavemap_cpp`` argument. By default, the image will be built using the latest code on wavemap's ``main`` branch. To specify a specific branch, commit or release, such as `v2.1.0`, add the ``--build-arg="WAVEMAP_VERSION=v2.1.0"`` argument.
+This will create a local image on your machine containing the latest version of wavemap's C++ library. You can give the local image a different name by modifying the ``--tag=wavemap_cpp`` argument. By default, the image will be built using the latest code on wavemap's ``main`` branch. To build a different branch or release, such as `v2.1.0`, replace ``main`` in the URL above with its name and add the ``--build-arg="WAVEMAP_VERSION=v2.1.0"`` argument. Using the Dockerfile from the same version ensures that the right dependencies are installed.
 
 Native install
 **************
