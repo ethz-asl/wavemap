@@ -1,0 +1,9 @@
+[global]
+disable = [
+  "MD013", # Line length
+  "MD033", # Inline HTML
+]
+
+[per-file-ignores]
+".github/pull_request_template.md" = ["MD025"] # Becomes the commit message
+"CLAUDE.md" = ["MD041"] # Only imports AGENTS.md

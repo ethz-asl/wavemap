@@ -117,12 +117,12 @@ repos:
         files: ^(|.*\/)wavemap(|_\w+)\.yaml$
         args: [ --schemafile=tooling/schemas/wavemap/wavemap_config.json ]
 
-  - repo: https://github.com/markdownlint/markdownlint
-    rev: v0.13.0 # From v0.15 on, the hook compiles its own Ruby
+  - repo: https://github.com/rvben/rumdl-pre-commit
+    rev: v0.4.5
     hooks:
-      - name: Lint markdown files with markdownlint
-        id: markdownlint
-        args: [ --rules="~MD013" ]
+      - name: Lint markdown files with rumdl
+        id: rumdl-check
+        args: [ --config=tooling/git_hook_configs/.rumdl.toml ]
 
   - repo: https://github.com/rstcheck/rstcheck
     rev: v6.3.1
