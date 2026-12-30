@@ -1,4 +1,5 @@
 # Wavemap
+
 <a href="https://github.com/ethz-asl/wavemap/actions/workflows/cpp.yml"><img src="https://img.shields.io/github/actions/workflow/status/ethz-asl/wavemap/cpp.yml?branch=main&label=C%2b%2b&logo=C%2b%2b&logoColor=white" alt="C++"/></a>
 <a href="https://github.com/ethz-asl/wavemap/actions/workflows/python.yml"><img src="https://img.shields.io/github/actions/workflow/status/ethz-asl/wavemap/python.yml?branch=main&label=Python&logo=python&logoColor=white" alt="Python"/></a>
 <a href="https://github.com/ethz-asl/wavemap/actions/workflows/ros1.yml"><img src="https://img.shields.io/github/actions/workflow/status/ethz-asl/wavemap/ros1.yml?branch=main&label=ROS1&logo=ros&logoColor=white" alt="ROS1"/></a>
@@ -8,6 +9,7 @@
 [![3D reconstruction of Newer College's Cloister](https://github.com/ethz-asl/wavemap/assets/6238939/e432d4ea-440d-4e9d-adf9-af3ae3b09a10)](https://www.youtube.com/live/ftQhK75Ri1E?si=9txTYyJ78wQuhyN-&t=733)
 
 ## Hierarchical, multi-resolution volumetric mapping
+
 Wavemap achieves state-of-the-art memory and computational efficiency by combining Haar wavelet compression and a coarse-to-fine measurement integration scheme. Advanced measurement models allow it to attain exceptionally high recall rates on challenging obstacles like thin objects.
 
 The framework is very flexible and supports several data structures, measurement integration methods, and sensor models out of the box. The ROS interface can, for example, easily be configured to fuse multiple sensor inputs, such as a LiDAR configured with a range of 20m and several depth cameras up to a resolution of 1cm, into a single multi-resolution occupancy grid map.
@@ -16,11 +18,12 @@ Wavemap provides [C++](https://ethz-asl.github.io/wavemap/pages/tutorials/cpp) a
 
 ⭐ If you find wavemap useful, star it on GitHub to get notified of new releases!
 
-
 ## Documentation
+
 The framework's documentation is available on [GitHub Pages](https://ethz-asl.github.io/wavemap/) for easy online access. A PDF version of each release’s documentation can also be found in the respective [release notes](https://github.com/ethz-asl/wavemap/releases).
 
 ### Table of contents
+
 * [Installation](https://ethz-asl.github.io/wavemap/pages/installation)
 * [Demos](https://ethz-asl.github.io/wavemap/pages/demos)
 * [Tutorials](https://ethz-asl.github.io/wavemap/pages/tutorials)
@@ -31,7 +34,8 @@ The framework's documentation is available on [GitHub Pages](https://ethz-asl.gi
 * [FAQ](https://ethz-asl.github.io/wavemap/pages/faq)
 
 ## Paper
-A technical introduction to the theory behind wavemap is provided in our open-access RSS paper, available [here](https://www.roboticsproceedings.org/rss19/p065.pdf). For a quick overview, watch the accompanying 5-minute presentation [here](https://www.youtube.com/live/ftQhK75Ri1E?si=9txTYyJ78wQuhyN-&t=733).
+
+A technical introduction to the theory behind wavemap is provided in our open-access [RSS paper](https://www.roboticsproceedings.org/rss19/p065.pdf). For a quick overview, watch the accompanying [5-minute presentation](https://www.youtube.com/live/ftQhK75Ri1E?si=9txTYyJ78wQuhyN-&t=733).
 
 <details>
 <summary>Abstract</summary>
@@ -42,12 +46,14 @@ Volumetric maps are widely used in robotics due to their desirable properties in
 Please cite this paper when using wavemap for research.
 
 APA-style:
-```
+
+```text
 Reijgwart, V., Cadena, C., Siegwart, R., & Ott, L. (2023). Efficient volumetric mapping of multi-scale environments using wavelet-based compression. Proceedings of Robotics: Science and Systems XIX. https://doi.org/10.15607/RSS.2023.XIX.065
 ```
 
 BibTeX:
-```
+
+```text
 @INPROCEEDINGS{reijgwart2023wavemap,
     author = {Reijgwart, Victor and Cadena, Cesar and Siegwart, Roland and Ott, Lionel},
     journal = {Robotics: Science and Systems. Online Proceedings},

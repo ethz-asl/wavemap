@@ -17,30 +17,23 @@ concurrency:
 jobs:
   pre-commit:
     name: Pre-commit
-    runs-on: ubuntu-22.04 # Newer versions do not package clang-format-11
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Install pre-commit's dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -q -y --no-install-recommends git python3-pip clang-format-11 cppcheck libxml2-utils wget
-          pip3 install pre-commit cpplint
-          sudo wget -O /bin/hadolint https://github.com/hadolint/hadolint/releases/download/v2.8.0/hadolint-Linux-x86_64
-          sudo chmod +x /bin/hadolint
-
       - name: Fetch the package's repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        # NOTE: This has to be done after installing pre-commit, s.t. the
-        #       pre-commit hooks are automatically initialized.
 
       - name: Get python version for pre-commit cache
-        run: echo "PRE_COMMIT_PYTHON_VERSION=$(python -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
+        run: echo "PRE_COMMIT_PYTHON_VERSION=$(python3 -VV | sha256sum | cut -d' ' -f1)" >> $GITHUB_ENV
 
       - name: Setup pre-commit cache sharing
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
           key: pre-commit|${{ env.PRE_COMMIT_PYTHON_VERSION }}|${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Install pre-commit
+        run: pipx install pre-commit
 
       - name: Run the pre-commit hooks
         shell: bash

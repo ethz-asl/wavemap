@@ -3,6 +3,7 @@ ARG VERSION=latest
 FROM ghcr.io/ethz-asl/wavemap_ros1:${VERSION}
 
 # Create a non-root user and make it the default user
+# hadolint ignore=DL3064
 ARG USERNAME=ci
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID

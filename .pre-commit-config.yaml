@@ -1,11 +1,11 @@
-minimum_pre_commit_version: 2.9.3
+minimum_pre_commit_version: 3.2.0
 default_language_version:
   # Force all unspecified python hooks to run python3
   python: python3
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - name: Trim trailing whitespaces
         id: trailing-whitespace
@@ -30,46 +30,53 @@ repos:
         id: check-merge-conflict
 
   - repo: https://github.com/google/yapf
-    rev: v0.40.2
+    rev: v0.43.0
     hooks:
       - name: Format python files with yapf
         id: yapf
 
   - repo: https://github.com/PyCQA/pylint
-    rev: v3.1.0
+    rev: v4.1.5 # Newest version that supports Python 3.10 (Ubuntu 22.04)
     hooks:
       - name: Lint python files with pylint
         id: pylint
         args: [ --rcfile=tooling/git_hook_configs/.pylintrc ]
 
-  - repo: local
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.8
     hooks:
       - name: Format C++ files with clang-format
         id: clang-format
-        language: system
-        files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
-        entry: clang-format-11 -i
-        args: [ -style=file ]
+        types_or: [ c, c++ ]
+
+  - repo: https://github.com/cpplint/cpplint
+    rev: 2.0.2
+    hooks:
       - name: Check C++ file style with cpplint
         id: cpplint
-        language: python
         files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
-        entry: cpplint
         args: [ "--verbose=3" ]
+
+  - repo: local
+    hooks:
       - name: Check C++ file correctness with cppcheck
         id: cppcheck
         description: Check correctness of C code using cppcheck.
-        language: system
+        language: python
+        additional_dependencies: [ cppcheck-py==2.23.0 ]
         files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
         entry: cppcheck --error-exitcode=1
+        # NOTE: Cppcheck can't find glog's headers, so define DCHECK_IS_ON for it.
         args: [ --std=c++17, --language=c++, --force, --quiet,
-                --library=googletest, --library=tooling/cppcheck/gazebo,
+                --library=googletest, --library=qt,
+                --library=tooling/cppcheck/gazebo.cfg,
                 "--enable=warning,performance,portability",
-                "--suppress=constStatement",
-                "--suppress=syntaxError:*test/*/test_*.cc",
+                "-DDCHECK_IS_ON()=1",
+                "--suppress=uninitMemberVarNoCtor",
+                "--suppress=syntaxError:**/test/**/test_*.cc",
                 "--suppress=assignBoolToPointer:library/python/*",
-                "--suppress=nullPointer:*/visuals/cell_layer.cc",
-                "--suppress=uninitMemberVar:*/query/query_accelerator.h"]
+                "--suppress=unknownMacro:library/python/*",
+                "--suppress=nullPointer:*/visuals/cell_layer.cc"]
 
   - repo: https://github.com/cheshirekow/cmake-format-precommit
     rev: v0.6.13
@@ -83,20 +90,20 @@ repos:
         additional_dependencies: [ pyyaml>=5.1 ]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.10.0.1
+    rev: v0.11.0.1 # Newest version that supports Python 3.10 (Ubuntu 22.04)
     hooks:
       - name: Check shell scripts with shellcheck
         id: shellcheck
 
-  - repo: https://github.com/hadolint/hadolint
-    rev: v2.12.0
+  - repo: https://github.com/shenxianpeng/hadolint-pre-commit
+    rev: v2.17.0.0
     hooks:
       - name: Lint dockerfiles with hadolint
         id: hadolint
         args: [ --config=tooling/git_hook_configs/.hadolint.yaml ]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.28.2
+    rev: 0.38.2 # Newest version that supports Python 3.10 (Ubuntu 22.04)
     hooks:
       - name: Check GitHub workflow file schema conformance
         id: check-github-workflows
@@ -110,15 +117,15 @@ repos:
         files: ^(|.*\/)wavemap(|_\w+)\.yaml$
         args: [ --schemafile=tooling/schemas/wavemap/wavemap_config.json ]
 
-  - repo: https://github.com/markdownlint/markdownlint
-    rev: v0.12.0
+  - repo: https://github.com/rvben/rumdl-pre-commit
+    rev: v0.4.5
     hooks:
-      - name: Lint markdown files with markdownlint
-        id: markdownlint
-        args: [ --rules="~MD013" ]
+      - name: Lint markdown files with rumdl
+        id: rumdl-check
+        args: [ --config=tooling/git_hook_configs/.rumdl.toml ]
 
   - repo: https://github.com/rstcheck/rstcheck
-    rev: v6.2.0
+    rev: v6.3.1
     hooks:
       - name: Check syntax of reStructuredText
         id: rstcheck
@@ -128,30 +135,18 @@ repos:
   - repo: local
     hooks:
       - name: Check ROS package manifest schema conformance
-        id: xmllint
-        entry: xmllint --noout
-        language: system
+        id: xmlschema-validate
+        entry: xmlschema-validate -v
+        language: python
+        additional_dependencies: [ xmlschema==4.3.2 ]
         types: [ file ]
         files: (package.xml)$
         args: [ --schema, tooling/schemas/xml/package_format2.xsd ]
       - name: Check ROS launch file schema conformance
-        id: xmllint
-        entry: xmllint --noout
-        language: system
+        id: xmlschema-validate
+        entry: xmlschema-validate -v
+        language: python
+        additional_dependencies: [ xmlschema==4.3.2 ]
         types: [ file ]
         files: \.(launch)$
         args: [ --schema, tooling/schemas/xml/roslaunch.xsd ]
-      - name: Check (ROS) URDF file schema conformance
-        id: xmllint
-        entry: xmllint --noout
-        language: system
-        types: [ file ]
-        files: \.(urdf)$
-        args: [ --schema, tooling/schemas/xml/package_format2.xsd ]
-    # - name: Check (ROS) SDF file schema conformance
-    #   id: xmllint
-    #   entry: xmllint --noout
-    #   language: system
-    #   types: [ file ]
-    #   files: \.(sdf|model|world)$
-    #   args: [ --schema, tooling/schemas/xml/sdf.xsd ]

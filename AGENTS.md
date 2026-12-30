@@ -39,7 +39,7 @@ pre-commit run --all-files
 - Use `-DUSE_ASAN=ON`, `-DUSE_UBSAN=ON` or `-DUSE_TSAN=ON`, each in its own directory such as `build/asan`, for changes to memory handling, arithmetic or threading.
 - Binaries target the build machine's CPU (`-march=native`). For Valgrind or other machines, set `-DUSE_MARCH=x86-64-v3`.
 - For ROS1 changes, run `tooling/scripts/build_and_test_all.sh` in a catkin workspace. It doesn't cover the Python bindings.
-- The hooks need `pre-commit` 3.2 or newer. If Docker isn't available, skip its linter with `SKIP=hadolint-docker`.
+- The hooks need `pre-commit` 3.2 or newer.
 
 ## C++ conventions
 

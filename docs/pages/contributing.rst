@@ -33,12 +33,13 @@ Coding standards
 ****************
 This project follows the Google Style Guides for `C++ <https://google.github.io/styleguide/cppguide.html>`__ and `Python <https://google.github.io/styleguide/pyguide.html>`__.
 
-To maintain code quality, we use the `pre-commit <https://pre-commit.com/>`_ framework to automatically format, lint, and perform basic code checks. You can install pre-commit together with the dependencies required to run all of wavemap's checks with::
+To maintain code quality, we use the `pre-commit <https://pre-commit.com/>`_ framework to automatically format, lint, and perform basic code checks. Wavemap's checks require pre-commit 3.2 or newer, which you can install with `pipx <https://pipx.pypa.io/stable/>`_ and enable with::
 
+    pipx install pre-commit
     cd <path_to_wavemap_repo>
-    ./tooling/scripts/install_pre_commit.sh
+    pre-commit install --install-hooks
 
-After running the above script, pre-commit will automatically check changed code when it is committed to git. All the checks can also be run manually at any time by calling::
+After running the above commands, pre-commit will automatically check changed code when it is committed to git. All the checks can also be run manually at any time by calling::
 
     # cd ~/catkin_ws/src/wavemap
     pre-commit run --all

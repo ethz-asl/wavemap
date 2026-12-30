@@ -41,7 +41,7 @@ class WaveletIntegrator : public ProjectiveIntegrator {
   WaveletOctree::Coefficients::Scale recursiveSamplerCompressor(
       const OctreeIndex& node_index, FloatingPoint node_value,
       WaveletOctree::NodeType& parent_node,
-      OctreeIndex ::RelativeChild relative_child_index);
+      OctreeIndex::RelativeChild relative_child_index);
 
   void updateMap() override;
 };

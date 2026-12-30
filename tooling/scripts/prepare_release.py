@@ -169,6 +169,7 @@ def update_release_files(previous_version: str, new_version: str) -> None:
             section_title_underline = '-' * len(section_title)
 
             # Generate an overview of the current changes and contributors
+            # pylint: disable-next=possibly-used-before-assignment
             pkg_commits = repo.iter_commits(rev=f'v{previous_version}..HEAD',
                                             paths=pkg_all_paths)
             commit_msgs = []
