@@ -1,10 +1,14 @@
+#include <chrono>
 #include <thread>
 
 #include <gtest/gtest.h>
 
 #include "wavemap/core/utils/profile/resource_monitor.h"
+#include "wavemap/core/utils/time/time.h"
 
 namespace wavemap {
+// NOTE: Sleeps can take longer than requested, especially under Valgrind. We
+//       therefore use the actual elapsed time as the upper bound.
 class ResourceMonitorTest : public ::testing::Test {
  protected:
   ResourceMonitor resource_monitor;
@@ -43,13 +47,16 @@ TEST_F(ResourceMonitorTest, Reset) {
 }
 
 TEST_F(ResourceMonitorTest, DurationTracking) {
+  const Timestamp first_start_time = Time::now();
   resource_monitor.start();
   std::this_thread::sleep_for(std::chrono::milliseconds(100));
   resource_monitor.stop();
+  const double first_duration_upper_bound =
+      time::to_seconds<double>(Time::now() - first_start_time);
 
   const double first_wall_time = resource_monitor.getLastEpisodeWallTime();
-  EXPECT_GT(first_wall_time, 0.09);  // Allow for small timing inaccuracies
-  EXPECT_LT(first_wall_time, 0.11);  // Tolerance of ±10ms
+  EXPECT_GE(first_wall_time, 0.1);
+  EXPECT_LE(first_wall_time, first_duration_upper_bound);
 
   const double first_cpu_time = resource_monitor.getLastEpisodeCpuTime();
   EXPECT_GT(first_cpu_time, 0.0);  // CPU time should be non-zero
@@ -57,13 +64,16 @@ TEST_F(ResourceMonitorTest, DurationTracking) {
   EXPECT_EQ(resource_monitor.getTotalWallTime(), first_wall_time);
   EXPECT_EQ(resource_monitor.getTotalCpuTime(), first_cpu_time);
 
+  const Timestamp second_start_time = Time::now();
   resource_monitor.start();
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   resource_monitor.stop();
+  const double second_duration_upper_bound =
+      time::to_seconds<double>(Time::now() - second_start_time);
 
   const double second_wall_time = resource_monitor.getLastEpisodeWallTime();
-  EXPECT_GT(second_wall_time, 0.04);  // Allow for small timing inaccuracies
-  EXPECT_LT(second_wall_time, 0.06);  // Tolerance of ±10ms
+  EXPECT_GE(second_wall_time, 0.05);
+  EXPECT_LE(second_wall_time, second_duration_upper_bound);
 
   const double second_cpu_time = resource_monitor.getLastEpisodeCpuTime();
   EXPECT_DOUBLE_EQ(resource_monitor.getTotalWallTime(),
@@ -80,15 +90,18 @@ TEST_F(ResourceMonitorTest, StopWithoutStart) {
 }
 
 TEST_F(ResourceMonitorTest, MultipleStarts) {
+  const Timestamp start_time = Time::now();
   resource_monitor.start();
   std::this_thread::sleep_for(std::chrono::milliseconds(100));
   resource_monitor.start();  // Should have no effect
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   resource_monitor.stop();
+  const double duration_upper_bound =
+      time::to_seconds<double>(Time::now() - start_time);
 
   const double wall_time = resource_monitor.getLastEpisodeWallTime();
-  EXPECT_GT(wall_time, 0.14);  // Combined duration
-  EXPECT_LT(wall_time, 0.16);  // Tolerance of ±10ms
+  EXPECT_GE(wall_time, 0.15);
+  EXPECT_LE(wall_time, duration_upper_bound);
 }
 
 TEST_F(ResourceMonitorTest, RamUsage) {
