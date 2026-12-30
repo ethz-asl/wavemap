@@ -27,11 +27,6 @@ install_if_missing "pipx" "sudo apt-get install -y pipx"
 install_if_missing "pre-commit" "pipx install pre-commit"
 export PATH="$PATH:$HOME/.local/bin" # In case pipx's default directory isn't on the PATH yet
 
-# Check for Docker, which we use to lint Dockerfiles
-if ! command_exists "docker"; then
-  echo "Please install Docker to lint Dockerfiles, or skip this hook with SKIP=hadolint-docker."
-fi
-
 # Enable pre-commit for wavemap
 pushd "$(dirname "$0")/../../" >> /dev/null || exit 1 # Enter wavemap's home directory
 echo "Enabling pre-commit for wavemap"

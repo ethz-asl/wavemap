@@ -95,13 +95,11 @@ repos:
       - name: Check shell scripts with shellcheck
         id: shellcheck
 
-  - repo: https://github.com/hadolint/hadolint
-    rev: v2.18.0
+  - repo: https://github.com/shenxianpeng/hadolint-pre-commit
+    rev: v2.17.0.0
     hooks:
       - name: Lint dockerfiles with hadolint
-        id: hadolint-docker
-        # NOTE: The hook defaults to the latest image. Keep the tag in sync with rev.
-        entry: ghcr.io/hadolint/hadolint:v2.18.0 hadolint
+        id: hadolint
         args: [ --config=tooling/git_hook_configs/.hadolint.yaml ]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
