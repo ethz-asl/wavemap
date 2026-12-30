@@ -35,9 +35,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -q -y --no-install-recommends doxygen
           sudo apt-get install -q -y --no-install-recommends latexmk texlive-latex-extra tex-gyre texlive-fonts-recommended texlive-latex-recommended
-          python -m pip install exhale sphinx-sitemap sphinx-design sphinx-notfound-page
-          python -m pip install sphinxawesome-theme --pre
-          python -m pip install "sphinx<7,>6"
+          python -m pip install -r docs/requirements.txt
 
       - name: Parse C++ API with Doxygen
         working-directory: ${{github.workspace}}/docs
@@ -57,22 +55,10 @@ jobs:
         shell: bash
         run: sphinx-build -b html . _build/html
 
-      - name: Bundle site sources into tarball
-        shell: bash
-        run: |
-          tar \
-            --dereference --hard-dereference \
-            --directory ${{github.workspace}}/docs/_build/html/ \
-            -cvf ${{github.workspace}}/docs/artifact.tar \
-            --exclude=.git \
-            --exclude=.github \
-            .
-
-      - name: Upload tarball as GH Pages artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload site as GH Pages artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          name: github-pages
-          path: ${{github.workspace}}/docs/artifact.tar
+          path: ${{github.workspace}}/docs/_build/html
           retention-days: 3
 
       - name: Build documentation PDF
@@ -107,6 +93,7 @@ jobs:
         id: create_release
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
+          draft: true
           files: "wavemap.pdf"
 
   publish-docs:
