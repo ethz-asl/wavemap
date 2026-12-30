@@ -1,4 +1,4 @@
-minimum_pre_commit_version: 2.9.3
+minimum_pre_commit_version: 3.2.0
 default_language_version:
   # Force all unspecified python hooks to run python3
   python: python3

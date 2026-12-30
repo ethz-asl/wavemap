@@ -32,8 +32,8 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit|${{ env.PRE_COMMIT_PYTHON_VERSION }}|${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Install pre-commit and its dependencies
-        run: ./tooling/scripts/install_pre_commit.sh
+      - name: Install pre-commit
+        run: pipx install pre-commit
 
       - name: Run the pre-commit hooks
         shell: bash
