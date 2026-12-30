@@ -43,7 +43,10 @@ inline uint64_t expand(uint64_t source, uint64_t selector) {
 #else
 template <typename T>
 T expand(T source, T selector) {
+  // NOTE: The condition depends on T, such that it only fails if this method is
+  //       used.
   static_assert(
+      sizeof(T) == 0,
       "Method bit_ops::expand is not available for the current hardware, "
       "either because it has yet to be implemented or because general-purpose "
       "bit expansion cannot efficiently be performed/emulated on this "
@@ -64,7 +67,10 @@ inline uint64_t compress(uint64_t source, uint64_t selector) {
 #else
 template <typename T>
 T compress(T source, T selector) {
+  // NOTE: The condition depends on T, such that it only fails if this method is
+  //       used.
   static_assert(
+      sizeof(T) == 0,
       "Method bit_ops::compress is not available for the current hardware, "
       "either because it has yet to be implemented or because general-purpose "
       "bit compression cannot efficiently be performed/emulated on this "
