@@ -22,7 +22,7 @@ Run these from the repository root:
 
 ```bash
 # C++
-cmake -S library/cpp -B build -DENABLE_TESTING=ON -DDCHECK_ALWAYS_ON=ON
+cmake -S library/cpp -B build -DENABLE_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-O2 -D_GLIBCXX_ASSERTIONS"
 cmake --build build --parallel "$(nproc)"
 (cd build/test && ctest --output-on-failure --no-tests=error --parallel "$(nproc)")
 
@@ -35,7 +35,8 @@ pre-commit run --all-files
 ```
 
 - The test option is `ENABLE_TESTING`, not `BUILD_TESTING`. Run `ctest` in `build/test`; it finds no tests in `build`.
-- Leave out `DCHECK_ALWAYS_ON` when measuring performance. Release builds otherwise skip all `DCHECK`s.
+- The C++ command above enables wavemap's `DCHECK`s and the assertions in Eigen and the standard library. Keep `-O2`, since the tests take over 10 minutes without it.
+- Measure performance in a separate Release build, which skips these checks. Release is the default build type.
 - Use `-DUSE_ASAN=ON`, `-DUSE_UBSAN=ON` or `-DUSE_TSAN=ON`, each in its own directory such as `build/asan`, for changes to memory handling, arithmetic or threading.
 - Binaries target the build machine's CPU (`-march=native`). For Valgrind or other machines, set `-DUSE_MARCH=x86-64-v3`.
 - For ROS1 changes, run `tooling/scripts/build_and_test_all.sh` in a catkin workspace. It doesn't cover the Python bindings.
