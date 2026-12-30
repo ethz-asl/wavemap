@@ -232,6 +232,24 @@ TYPED_TEST(Image2DProjectorTypedTest, Conversions) {
   }
 }
 
+TYPED_TEST(Image2DProjectorTypedTest, MinMaxImageCoordinates) {
+  constexpr int kNumRandomProjectorConfigs = 10;
+  for (int config_idx = 0; config_idx < kNumRandomProjectorConfigs;
+       ++config_idx) {
+    // Create a projector with random params
+    typename TypeParam::Config projector_config;
+    TestFixture::getRandomProjectorConfig(projector_config);
+    const TypeParam projector(projector_config);
+
+    // The min and max should correspond to the image's first and last pixel
+    const Index2D last_index = projector.getDimensions() - Index2D::Ones();
+    EXPECT_EIGEN_NEAR(projector.getMinImageCoordinates(),
+                      projector.indexToImage(Index2D::Zero()), kEpsilon);
+    EXPECT_EIGEN_NEAR(projector.getMaxImageCoordinates(),
+                      projector.indexToImage(last_index), kEpsilon);
+  }
+}
+
 TYPED_TEST(Image2DProjectorTypedTest, SensorCoordinateAABBs) {
   constexpr int kNumRandomProjectorConfigs = 10;
   for (int config_idx = 0; config_idx < kNumRandomProjectorConfigs;

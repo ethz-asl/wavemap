@@ -5,9 +5,10 @@
 namespace wavemap {
 PinholeCameraProjector::PinholeCameraProjector(
     const PinholeCameraProjector::Config& config)
-    : ProjectorBase({config.width, config.height}, Vector2D::Ones(),
-                    Vector2D::Zero(), indexToImage(Index2D::Zero()),
-                    indexToImage({config.width - 1, config.height - 1})),
+    : ProjectorBase(
+          {config.width, config.height}, Vector2D::Ones(), Vector2D::Zero(),
+          Vector2D::Zero(),
+          Index2D(config.width - 1, config.height - 1).cast<FloatingPoint>()),
       config_(config.checkValid()) {}
 
 AABB<Vector3D> PinholeCameraProjector::cartesianToSensorAABB(
