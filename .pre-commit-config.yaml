@@ -62,19 +62,21 @@ repos:
       - name: Check C++ file correctness with cppcheck
         id: cppcheck
         description: Check correctness of C code using cppcheck.
-        language: system
+        language: python
+        additional_dependencies: [ cppcheck-py==2.23.0 ]
         files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
         entry: cppcheck --error-exitcode=1
+        # NOTE: Cppcheck can't find glog's headers, so define DCHECK_IS_ON for it.
         args: [ --std=c++17, --language=c++, --force, --quiet,
                 --library=googletest, --library=qt,
-                --library=tooling/cppcheck/gazebo,
+                --library=tooling/cppcheck/gazebo.cfg,
                 "--enable=warning,performance,portability",
-                "--suppress=constStatement",
-                "--suppress=syntaxError:*test/*/test_*.cc",
+                "-DDCHECK_IS_ON()=1",
+                "--suppress=uninitMemberVarNoCtor",
+                "--suppress=syntaxError:**/test/**/test_*.cc",
                 "--suppress=assignBoolToPointer:library/python/*",
                 "--suppress=unknownMacro:library/python/*",
-                "--suppress=nullPointer:*/visuals/cell_layer.cc",
-                "--suppress=uninitMemberVar:*/query/query_accelerator.h"]
+                "--suppress=nullPointer:*/visuals/cell_layer.cc"]
 
   - repo: https://github.com/cheshirekow/cmake-format-precommit
     rev: v0.6.13

@@ -27,7 +27,6 @@ install_if_missing "pip3" "sudo apt-get install -y python3-pip" "source $HOME/.p
 install_if_missing "pre-commit" "pip3 install pre-commit"
 
 # Install system packages we use in our pre-commit hooks
-install_if_missing "cppcheck" "sudo apt-get install -y cppcheck"
 if ! command_exists "docker"; then
   echo "Please install Docker to lint Dockerfiles, or skip this hook with SKIP=hadolint-docker."
 fi
