@@ -27,7 +27,7 @@ install_if_missing "pipx" "sudo apt-get install -y pipx"
 install_if_missing "pre-commit" "pipx install pre-commit"
 export PATH="$PATH:$HOME/.local/bin" # In case pipx's default directory isn't on the PATH yet
 
-# Install system packages we use in our pre-commit hooks
+# Check for Docker, which we use to lint Dockerfiles
 if ! command_exists "docker"; then
   echo "Please install Docker to lint Dockerfiles, or skip this hook with SKIP=hadolint-docker."
 fi
