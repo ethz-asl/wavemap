@@ -135,16 +135,18 @@ repos:
   - repo: local
     hooks:
       - name: Check ROS package manifest schema conformance
-        id: xmllint
-        entry: xmllint --noout
-        language: system
+        id: xmlschema-validate
+        entry: xmlschema-validate -v
+        language: python
+        additional_dependencies: [ xmlschema==4.3.2 ]
         types: [ file ]
         files: (package.xml)$
         args: [ --schema, tooling/schemas/xml/package_format2.xsd ]
       - name: Check ROS launch file schema conformance
-        id: xmllint
-        entry: xmllint --noout
-        language: system
+        id: xmlschema-validate
+        entry: xmlschema-validate -v
+        language: python
+        additional_dependencies: [ xmlschema==4.3.2 ]
         types: [ file ]
         files: \.(launch)$
         args: [ --schema, tooling/schemas/xml/roslaunch.xsd ]
