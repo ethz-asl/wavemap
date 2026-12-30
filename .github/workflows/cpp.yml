@@ -59,7 +59,7 @@ jobs:
         run: ctest --output-on-failure --no-tests=error --parallel "$(nproc)"
 
   clang-tidy:
-    name: Clang tidy
+    name: Lint C++ (clang-tidy)
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -85,7 +85,7 @@ jobs:
           echo "::remove-matcher owner=problem-matcher-clang-tidy::"
 
   valgrind:
-    name: Valgrind memcheck
+    name: Build and Test C++ (Valgrind)
     needs: test
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -133,7 +133,7 @@ jobs:
           fi
 
   check:
-    name: ${{ matrix.check.name }}
+    name: Build and Test C++ (${{ matrix.check.name }})
     needs: test
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -142,17 +142,16 @@ jobs:
         check:
           # NOTE: We build Debug with -O2, since the tests take over 10 minutes
           #       without optimizations. The assertions stay enabled.
-          - id: DEBUG
-            name: Build and Test C++ (ubuntu-26.04, Debug)
+          - name: Debug
             cmake_args: -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-O2 -D_GLIBCXX_ASSERTIONS"
-          - id: UBSAN
-            name: Sanitize undefined behavior
+          # Detects undefined behavior
+          - name: UBSan
             cmake_args: -DCMAKE_BUILD_TYPE=Release -DUSE_UBSAN=ON
-          - id: ASAN
-            name: Sanitize addressability and leaks
+          # Detects invalid memory accesses and leaks
+          - name: ASan
             cmake_args: -DCMAKE_BUILD_TYPE=Release -DUSE_ASAN=ON
-          - id: TSAN
-            name: Sanitize data races and deadlocks
+          # Detects data races and deadlocks
+          - name: TSan
             cmake_args: -DCMAKE_BUILD_TYPE=Release -DUSE_TSAN=ON
           # NOTE: MSAN is not used for now since it also requires all deps to be
           #       instrumented (recompiled with clang and the MSan flags, LLVM's
@@ -171,7 +170,7 @@ jobs:
       - name: Setup ccache
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
-          key: ubuntu-26.04-gcc-${{ matrix.check.id }}-${{ env.CPU_TARGET }}
+          key: ubuntu-26.04-gcc-${{ matrix.check.name }}-${{ env.CPU_TARGET }}
           create-symlink: true
 
       - name: Setup GTest
