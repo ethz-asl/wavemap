@@ -5,10 +5,10 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(ProjectiveIntegratorConfig,
-                      (min_range)
-                      (max_range)
-                      (max_update_resolution)
-                      (termination_update_error));
+                       min_range,
+                       max_range,
+                       max_update_resolution,
+                       termination_update_error);
 
 bool ProjectiveIntegratorConfig::isValid(bool verbose) const {
   bool is_valid = true;

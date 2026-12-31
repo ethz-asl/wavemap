@@ -6,10 +6,10 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(WaveletOctreeConfig,
-                      (min_cell_width)
-                      (min_log_odds)
-                      (max_log_odds)
-                      (tree_height));
+                       min_cell_width,
+                       min_log_odds,
+                       max_log_odds,
+                       tree_height);
 
 bool WaveletOctreeConfig::isValid(bool verbose) const {
   bool is_valid = true;

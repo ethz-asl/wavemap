@@ -19,7 +19,7 @@ IncludeCategories:
   # Your project's .h files
   - Regex: '^"'
     Priority: 4
-WhitespaceSensitiveMacros: [ 'BOOST_PP_STRINGIZE', 'DECLARE_CONFIG_MEMBERS' ]
+WhitespaceSensitiveMacros: [ 'DECLARE_CONFIG_MEMBERS' ]
 ---
 Language: Proto
 ...

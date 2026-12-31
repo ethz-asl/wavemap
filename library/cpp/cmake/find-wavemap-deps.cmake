@@ -32,27 +32,5 @@ else ()
   include("${CMAKE_CURRENT_LIST_DIR}/glog/glog.cmake")
 endif ()
 
-# Boost's Preprocessor
-if (USE_SYSTEM_BOOST)
-  find_package(Boost 1.71 QUIET COMPONENTS headers)
-  # Boost's system package exposes all headers through a single Boost::headers
-  # target. However, wavemap only needs Boost's Preprocessor component which we
-  # selectively pull in as Boost::preprocessor when using FetchContent. To allow
-  # targets to link against Boost::preprocessor regardless of which install mode
-  # is used, we define an alias from Boost::preprocessor to Boost::headers.
-  if (Boost_FOUND)
-    set_target_properties(Boost::headers PROPERTIES IMPORTED_GLOBAL TRUE)
-    add_library(Boost::preprocessor ALIAS Boost::headers)
-  endif ()
-endif ()
-if (USE_SYSTEM_BOOST AND TARGET Boost::preprocessor)
-  message(STATUS "Using system Boost (version ${Boost_VERSION})")
-else ()
-  message(STATUS "Fetching external Boost")
-  set(USE_SYSTEM_BOOST OFF)
-  include(
-      "${CMAKE_CURRENT_LIST_DIR}/boost_preprocessor/boost_preprocessor.cmake")
-endif ()
-
 # Optional dependencies
 find_package(tracy QUIET)

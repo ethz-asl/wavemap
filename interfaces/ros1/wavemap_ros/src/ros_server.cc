@@ -15,10 +15,10 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(RosServerConfig,
-                      (world_frame)
-                      (num_threads)
-                      (logging_level)
-                      (allow_reset_map_service));
+                       world_frame,
+                       num_threads,
+                       logging_level,
+                       allow_reset_map_service);
 
 bool RosServerConfig::isValid(bool verbose) const {
   bool all_valid = true;

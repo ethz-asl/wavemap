@@ -10,9 +10,9 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(CropMapOperationConfig,
-                      (once_every)
-                      (body_frame)
-                      (remove_blocks_beyond_distance));
+                       once_every,
+                       body_frame,
+                       remove_blocks_beyond_distance);
 
 bool CropMapOperationConfig::isValid(bool verbose) const {
   bool all_valid = true;

@@ -3,44 +3,54 @@
 
 #include <string>
 
-#include <boost/preprocessor/seq/for_each.hpp>
-#include <boost/preprocessor/seq/size.hpp>
-#include <boost/preprocessor/stringize.hpp>
+#include "wavemap/core/utils/meta/preprocessor.h"
 
 namespace wavemap {
-#define ASSERT_CONFIG_MEMBER_TYPE_IS_SUPPORTED(r, class_name, member_name)    \
+#define ASSERT_CONFIG_MEMBER_TYPE_IS_SUPPORTED(class_name, member_name)       \
   static_assert(                                                              \
       class_name::MemberTypes::contains_t<decltype(class_name::member_name)>, \
-      BOOST_PP_STRINGIZE(                                                   \
-          The type of class_name::member_name \
-          is not supported by default and has not been announced as a       \
-          CustomMemberType. Make sure to include this custom type in the    \
-          CustomMemberTypes parameter pack passed to ConfigBase.));
+      "The type of " #class_name "::" #member_name                            \
+      " is not supported by default and has not been announced as a "         \
+      "CustomMemberType. Make sure to include this custom type in the "       \
+      "CustomMemberTypes parameter pack passed to ConfigBase.");
 
-#define ASSERT_ALL_CONFIG_MEMBERS_DECLARED(class_name, member_sequence)       \
+#define ASSERT_ALL_CONFIG_MEMBERS_DECLARED(class_name, ...)                   \
   static_assert(                                                              \
-      class_name::kNumMembers == BOOST_PP_SEQ_SIZE(member_sequence),          \
+      class_name::kNumMembers == WAVEMAP_PP_NUM_ARGS(__VA_ARGS__),            \
       "The number of config members declared through DECLARE_CONFIG_MEMBERS " \
       "must match the number of members announced through the num_members "   \
       "template argument passed to ConfigBase.");
 
-#define ASSERT_ALL_CONFIG_MEMBER_TYPES_SUPPORTED(class_name, member_sequence) \
-  BOOST_PP_SEQ_FOR_EACH(ASSERT_CONFIG_MEMBER_TYPE_IS_SUPPORTED, class_name,   \
-                        member_sequence)
+#define ASSERT_ALL_CONFIG_MEMBER_TYPES_SUPPORTED(class_name, ...)         \
+  WAVEMAP_PP_FOR_EACH(ASSERT_CONFIG_MEMBER_TYPE_IS_SUPPORTED, class_name, \
+                      __VA_ARGS__)
 
-#define APPEND_CONFIG_MEMBER_METADATA(r, class_name, member_name) \
-  MemberMetadata{BOOST_PP_STRINGIZE(member_name), &class_name::member_name},
+#define APPEND_CONFIG_MEMBER_METADATA(class_name, member_name) \
+  MemberMetadata{#member_name, &class_name::member_name},
 
-#define GENERATE_CONFIG_MEMBER_MAP(class_name, member_sequence)      \
-  class_name::MemberMap class_name::memberMap {                      \
-    BOOST_PP_SEQ_FOR_EACH(APPEND_CONFIG_MEMBER_METADATA, class_name, \
-                          member_sequence)                           \
+#define GENERATE_CONFIG_MEMBER_MAP(class_name, ...)                \
+  class_name::MemberMap class_name::memberMap {                    \
+    WAVEMAP_PP_FOR_EACH(APPEND_CONFIG_MEMBER_METADATA, class_name, \
+                        __VA_ARGS__)                               \
   }
 
-#define DECLARE_CONFIG_MEMBERS(class_name, member_sequence)             \
-  ASSERT_ALL_CONFIG_MEMBERS_DECLARED(class_name, member_sequence)       \
-  ASSERT_ALL_CONFIG_MEMBER_TYPES_SUPPORTED(class_name, member_sequence) \
-  GENERATE_CONFIG_MEMBER_MAP(class_name, member_sequence)
+/**
+ * Registers the members of a config struct derived from ConfigBase, so that
+ * they can be loaded from params and compared.
+ *
+ * Call it in the config's .cc file as:
+ *
+ *     DECLARE_CONFIG_MEMBERS(MyConfig, first_member, second_member);
+ *
+ * The number of members must match ConfigBase's num_members template argument.
+ * At least 1 and at most 32 members are supported.
+ */
+#define DECLARE_CONFIG_MEMBERS(class_name, ...)                         \
+  static_assert(class_name::kNumMembers <= 32,                          \
+                "DECLARE_CONFIG_MEMBERS supports at most 32 members."); \
+  ASSERT_ALL_CONFIG_MEMBERS_DECLARED(class_name, __VA_ARGS__)           \
+  ASSERT_ALL_CONFIG_MEMBER_TYPES_SUPPORTED(class_name, __VA_ARGS__)     \
+  GENERATE_CONFIG_MEMBER_MAP(class_name, __VA_ARGS__)
 
 namespace detail {
 // Loader for PrimitiveValueTypes

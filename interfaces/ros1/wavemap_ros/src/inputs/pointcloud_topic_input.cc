@@ -17,18 +17,18 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(PointcloudTopicInputConfig,
-                      (topic_name)
-                      (topic_type)
-                      (topic_queue_length)
-                      (measurement_integrator_names)
-                      (processing_retry_period)
-                      (max_wait_for_pose)
-                      (sensor_frame_id)
-                      (time_offset)
-                      (undistort_motion)
-                      (num_undistortion_interpolation_intervals_per_cloud)
-                      (projected_range_image_topic_name)
-                      (undistorted_pointcloud_topic_name));
+                       topic_name,
+                       topic_type,
+                       topic_queue_length,
+                       measurement_integrator_names,
+                       processing_retry_period,
+                       max_wait_for_pose,
+                       sensor_frame_id,
+                       time_offset,
+                       undistort_motion,
+                       num_undistortion_interpolation_intervals_per_cloud,
+                       projected_range_image_topic_name,
+                       undistorted_pointcloud_topic_name);
 
 bool PointcloudTopicInputConfig::isValid(bool verbose) const {
   bool all_valid = true;

@@ -2,7 +2,7 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(ThresholdMapOperationConfig,
-                      (once_every));
+                       once_every);
 
 bool ThresholdMapOperationConfig::isValid(bool verbose) const {
   return IS_PARAM_GT(once_every, 0.f, verbose);

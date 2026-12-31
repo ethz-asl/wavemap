@@ -6,10 +6,10 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(RosInputBaseConfig,
-                      (topic_name)
-                      (topic_queue_length)
-                      (measurement_integrator_names)
-                      (processing_retry_period));
+                       topic_name,
+                       topic_queue_length,
+                       measurement_integrator_names,
+                       processing_retry_period);
 
 bool RosInputBaseConfig::isValid(bool verbose) const {
   bool all_valid = true;

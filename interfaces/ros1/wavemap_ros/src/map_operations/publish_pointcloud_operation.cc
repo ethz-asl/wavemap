@@ -15,10 +15,10 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(PublishPointcloudOperationConfig,
-                      (once_every)
-                      (occupancy_threshold_log_odds)
-                      (only_publish_changed_blocks)
-                      (topic));
+                       once_every,
+                       occupancy_threshold_log_odds,
+                       only_publish_changed_blocks,
+                       topic);
 
 bool PublishPointcloudOperationConfig::isValid(bool verbose) const {
   bool all_valid = true;

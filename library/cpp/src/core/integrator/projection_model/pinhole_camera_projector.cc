@@ -61,7 +61,7 @@ AABB<Vector3D> PinholeCameraProjector::cartesianToSensorAABB(
 }
 
 DECLARE_CONFIG_MEMBERS(PinholeCameraProjectorConfig,
-                      (width)(height)(fx)(fy)(cx)(cy));
+                       width, height, fx, fy, cx, cy);
 
 bool PinholeCameraProjectorConfig::isValid(bool verbose) const {
   bool is_valid = true;

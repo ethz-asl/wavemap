@@ -2,7 +2,7 @@
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(PruneMapOperationConfig,
-                      (once_every));
+                       once_every);
 
 bool PruneMapOperationConfig::isValid(bool verbose) const {
   return IS_PARAM_GT(once_every, 0.f, verbose);

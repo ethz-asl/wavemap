@@ -6,7 +6,7 @@ FROM alpine:3.20
 ARG WAVEMAP_VERSION
 
 # hadolint ignore=DL3018
-RUN apk add --no-cache cmake build-base git eigen-dev glog-dev boost-dev
+RUN apk add --no-cache cmake build-base git eigen-dev glog-dev
 
 # hadolint ignore=DL3059
 RUN git clone --branch ${WAVEMAP_VERSION} https://github.com/ethz-asl/wavemap.git
