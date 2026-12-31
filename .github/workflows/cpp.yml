@@ -171,6 +171,7 @@ jobs:
         uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: ubuntu-26.04-gcc-${{ matrix.check.name }}-${{ env.CPU_TARGET }}
+          max-size: 150MB
           create-symlink: true
 
       - name: Setup GTest
