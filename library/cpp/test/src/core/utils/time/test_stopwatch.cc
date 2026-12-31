@@ -7,8 +7,6 @@
 #include "wavemap/core/utils/time/time.h"
 
 namespace wavemap {
-// NOTE: Sleeps can take longer than requested, especially under Valgrind. We
-//       therefore use the actual elapsed time as the upper bound.
 class StopwatchTest : public ::testing::Test {
  protected:
   Stopwatch stopwatch;
@@ -47,11 +45,12 @@ TEST_F(StopwatchTest, DurationTracking) {
   stopwatch.start();
   std::this_thread::sleep_for(std::chrono::milliseconds(100));
   stopwatch.stop();
+  const double first_duration_lower_bound = 0.1;
   const double first_duration_upper_bound =
       time::to_seconds<double>(Time::now() - first_start_time);
 
   const double first_episode_duration = stopwatch.getLastEpisodeDuration();
-  EXPECT_GE(first_episode_duration, 0.1);
+  EXPECT_GE(first_episode_duration, first_duration_lower_bound);
   EXPECT_LE(first_episode_duration, first_duration_upper_bound);
 
   const double total_duration = stopwatch.getTotalDuration();
@@ -61,11 +60,12 @@ TEST_F(StopwatchTest, DurationTracking) {
   stopwatch.start();
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   stopwatch.stop();
+  const double second_duration_lower_bound = 0.05;
   const double second_duration_upper_bound =
       time::to_seconds<double>(Time::now() - second_start_time);
 
   const double second_episode_duration = stopwatch.getLastEpisodeDuration();
-  EXPECT_GE(second_episode_duration, 0.05);
+  EXPECT_GE(second_episode_duration, second_duration_lower_bound);
   EXPECT_LE(second_episode_duration, second_duration_upper_bound);
 
   EXPECT_DOUBLE_EQ(stopwatch.getTotalDuration(),
@@ -86,11 +86,12 @@ TEST_F(StopwatchTest, MultipleStarts) {
   stopwatch.start();  // Should have no effect
   std::this_thread::sleep_for(std::chrono::milliseconds(50));
   stopwatch.stop();
+  const double duration_lower_bound = 0.15;
   const double duration_upper_bound =
       time::to_seconds<double>(Time::now() - start_time);
 
   const double episode_duration = stopwatch.getLastEpisodeDuration();
-  EXPECT_GE(episode_duration, 0.15);
+  EXPECT_GE(episode_duration, duration_lower_bound);
   EXPECT_LE(episode_duration, duration_upper_bound);
 }
 }  // namespace wavemap
