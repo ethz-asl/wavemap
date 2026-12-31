@@ -23,11 +23,11 @@ void ResourceMonitor::start() {
 
 #ifdef HAS_CLOCK_GETTIME
   clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &episode_start_cpu_time_);
-  clock_gettime(CLOCK_MONOTONIC, &episode_start_wall_time_);
 #else
   LOG(WARNING) << "Measuring CPU time has not yet been implemented for the "
                   "current platform.";
 #endif
+  episode_start_wall_time_ = Time::now();
   running_ = true;
 }
 
@@ -38,20 +38,19 @@ void ResourceMonitor::stop() {
   }
 
   std::timespec episode_stop_cpu_time{};
-  std::timespec episode_stop_wall_time{};
 #ifdef HAS_CLOCK_GETTIME
   clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &episode_stop_cpu_time);
-  clock_gettime(CLOCK_MONOTONIC, &episode_stop_wall_time);
 #else
   LOG(WARNING) << "Measuring CPU time has not yet been implemented for the "
                   "current platform.";
 #endif
+  const Timestamp episode_stop_wall_time = Time::now();
   running_ = false;
 
   last_episode_cpu_duration_ =
       computeDuration(episode_start_cpu_time_, episode_stop_cpu_time);
   last_episode_wall_duration_ =
-      computeDuration(episode_start_wall_time_, episode_stop_wall_time);
+      episode_stop_wall_time - episode_start_wall_time_;
   total_cpu_duration_ += last_episode_cpu_duration_;
   total_wall_duration_ += last_episode_wall_duration_;
 }

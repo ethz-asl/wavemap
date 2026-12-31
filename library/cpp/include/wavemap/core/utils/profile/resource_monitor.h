@@ -147,7 +147,7 @@ class ResourceMonitor {
   std::timespec episode_start_cpu_time_{};
 
   /// @brief Stores the wall clock time at the start of the current episode.
-  std::timespec episode_start_wall_time_{};
+  Timestamp episode_start_wall_time_{};
 
   /// @brief Stores the CPU time duration of the last completed episode.
   Duration last_episode_cpu_duration_{};
