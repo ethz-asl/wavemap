@@ -45,41 +45,45 @@ TEST_F(ResourceMonitorTest, Reset) {
 }
 
 TEST_F(ResourceMonitorTest, DurationTracking) {
+  const std::chrono::milliseconds first_sleep_duration(100);
   const Timestamp first_start_time = Time::now();
   resource_monitor.start();
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  std::this_thread::sleep_for(first_sleep_duration);
   resource_monitor.stop();
-  const double first_duration_lower_bound = 0.1;
-  const double first_duration_upper_bound =
+  const double first_duration_lower_bound_s =
+      time::to_seconds<double>(first_sleep_duration);
+  const double first_duration_upper_bound_s =
       time::to_seconds<double>(Time::now() - first_start_time);
 
-  const double first_wall_time = resource_monitor.getLastEpisodeWallTime();
-  EXPECT_GE(first_wall_time, first_duration_lower_bound);
-  EXPECT_LE(first_wall_time, first_duration_upper_bound);
+  const double first_wall_time_s = resource_monitor.getLastEpisodeWallTime();
+  EXPECT_GE(first_wall_time_s, first_duration_lower_bound_s);
+  EXPECT_LE(first_wall_time_s, first_duration_upper_bound_s);
 
-  const double first_cpu_time = resource_monitor.getLastEpisodeCpuTime();
-  EXPECT_GT(first_cpu_time, 0.0);  // CPU time should be non-zero
+  const double first_cpu_time_s = resource_monitor.getLastEpisodeCpuTime();
+  EXPECT_GT(first_cpu_time_s, 0.0);  // CPU time should be non-zero
 
-  EXPECT_EQ(resource_monitor.getTotalWallTime(), first_wall_time);
-  EXPECT_EQ(resource_monitor.getTotalCpuTime(), first_cpu_time);
+  EXPECT_EQ(resource_monitor.getTotalWallTime(), first_wall_time_s);
+  EXPECT_EQ(resource_monitor.getTotalCpuTime(), first_cpu_time_s);
 
+  const std::chrono::milliseconds second_sleep_duration(50);
   const Timestamp second_start_time = Time::now();
   resource_monitor.start();
-  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  std::this_thread::sleep_for(second_sleep_duration);
   resource_monitor.stop();
-  const double second_duration_lower_bound = 0.05;
-  const double second_duration_upper_bound =
+  const double second_duration_lower_bound_s =
+      time::to_seconds<double>(second_sleep_duration);
+  const double second_duration_upper_bound_s =
       time::to_seconds<double>(Time::now() - second_start_time);
 
-  const double second_wall_time = resource_monitor.getLastEpisodeWallTime();
-  EXPECT_GE(second_wall_time, second_duration_lower_bound);
-  EXPECT_LE(second_wall_time, second_duration_upper_bound);
+  const double second_wall_time_s = resource_monitor.getLastEpisodeWallTime();
+  EXPECT_GE(second_wall_time_s, second_duration_lower_bound_s);
+  EXPECT_LE(second_wall_time_s, second_duration_upper_bound_s);
 
-  const double second_cpu_time = resource_monitor.getLastEpisodeCpuTime();
+  const double second_cpu_time_s = resource_monitor.getLastEpisodeCpuTime();
   EXPECT_DOUBLE_EQ(resource_monitor.getTotalWallTime(),
-                   first_wall_time + second_wall_time);
+                   first_wall_time_s + second_wall_time_s);
   EXPECT_DOUBLE_EQ(resource_monitor.getTotalCpuTime(),
-                   first_cpu_time + second_cpu_time);
+                   first_cpu_time_s + second_cpu_time_s);
 }
 
 TEST_F(ResourceMonitorTest, StopWithoutStart) {
@@ -90,19 +94,22 @@ TEST_F(ResourceMonitorTest, StopWithoutStart) {
 }
 
 TEST_F(ResourceMonitorTest, MultipleStarts) {
+  const std::chrono::milliseconds first_sleep_duration(100);
+  const std::chrono::milliseconds second_sleep_duration(50);
   const Timestamp start_time = Time::now();
   resource_monitor.start();
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  std::this_thread::sleep_for(first_sleep_duration);
   resource_monitor.start();  // Should have no effect
-  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  std::this_thread::sleep_for(second_sleep_duration);
   resource_monitor.stop();
-  const double duration_lower_bound = 0.15;
-  const double duration_upper_bound =
+  const double duration_lower_bound_s =
+      time::to_seconds<double>(first_sleep_duration + second_sleep_duration);
+  const double duration_upper_bound_s =
       time::to_seconds<double>(Time::now() - start_time);
 
-  const double wall_time = resource_monitor.getLastEpisodeWallTime();
-  EXPECT_GE(wall_time, duration_lower_bound);
-  EXPECT_LE(wall_time, duration_upper_bound);
+  const double wall_time_s = resource_monitor.getLastEpisodeWallTime();
+  EXPECT_GE(wall_time_s, duration_lower_bound_s);
+  EXPECT_LE(wall_time_s, duration_upper_bound_s);
 }
 
 TEST_F(ResourceMonitorTest, RamUsage) {
