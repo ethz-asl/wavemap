@@ -4,8 +4,11 @@
       "owner": "problem-matcher-valgrind",
       "pattern": [
         {
-          "regexp": "(?<=\\<what\\>)(.*?)(?=\\<\\/what\\>)",
+          "regexp": "^==\\d+== (\\S.*)$",
           "message": 1
+        },
+        {
+          "regexp": "^==\\d+== {4}at 0x"
         }
       ]
     }
