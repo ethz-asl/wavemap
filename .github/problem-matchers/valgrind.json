@@ -4,8 +4,11 @@
       "owner": "problem-matcher-valgrind",
       "pattern": [
         {
-          "regexp": "^==\\d+== ((?:Invalid|Mismatched|Conditional jump|Use of uninitialised|Syscall param|Source and destination overlap|Argument) .*|.* (?:definitely|indirectly) lost in loss record .*)$",
+          "regexp": "^==\\d+== (\\S.*)$",
           "message": 1
+        },
+        {
+          "regexp": "^==\\d+== {4}at 0x"
         }
       ]
     }
