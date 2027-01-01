@@ -170,7 +170,7 @@ void PointcloudTopicInput::callback(
   // Convert to our generic stamped pointcloud format
   const uint64_t stamp_nsec =
       pointcloud_msg.timebase +
-      static_cast<int32_t>(config_.time_offset * 1000000000.0);
+      static_cast<int64_t>(config_.time_offset * 1000000000.0);
   std::string sensor_frame_id = config_.sensor_frame_id.empty()
                                     ? pointcloud_msg.header.frame_id
                                     : config_.sensor_frame_id;
