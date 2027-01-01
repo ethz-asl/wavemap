@@ -12,7 +12,6 @@
 #include <wavemap/core/map/hashed_blocks.h>
 #include <wavemap/core/map/hashed_chunked_wavelet_octree.h>
 #include <wavemap/core/map/hashed_wavelet_octree.h>
-#include <wavemap/core/map/volumetric_octree.h>
 #include <wavemap/core/map/wavelet_octree.h>
 #include <wavemap/core/utils/thread_pool.h>
 #include <wavemap_msgs/Map.h>

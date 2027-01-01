@@ -5,7 +5,6 @@
 #include "wavemap/core/map/hashed_blocks.h"
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
-#include "wavemap/core/map/volumetric_octree.h"
 #include "wavemap/core/map/wavelet_octree.h"
 
 namespace wavemap {
@@ -36,15 +35,6 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
         WAVEMAP_LOG(Error)
             << "Hashed blocks volumetric data structure config could "
                "not be loaded.";
-        return nullptr;
-      }
-    }
-    case MapType::kOctree: {
-      if (const auto config = VolumetricOctreeConfig::from(params); config) {
-        return std::make_unique<VolumetricOctree>(config.value());
-      } else {
-        WAVEMAP_LOG(Error)
-            << "Octree volumetric data structure config could not be loaded.";
         return nullptr;
       }
     }

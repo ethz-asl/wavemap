@@ -6,7 +6,6 @@
 #include "wavemap/core/integrator/integrator_base.h"
 #include "wavemap/core/integrator/measurement_model/measurement_model_factory.h"
 #include "wavemap/core/integrator/projection_model/projector_factory.h"
-#include "wavemap/core/integrator/projective/coarse_to_fine/coarse_to_fine_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_chunked_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/wavelet_integrator.h"
@@ -91,21 +90,6 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
       return std::make_unique<FixedResolutionIntegrator>(
           integrator_config.value(), projection_model, posed_range_image,
           beam_offset_image, measurement_model, std::move(occupancy_map));
-    }
-    case IntegratorType::kCoarseToFineIntegrator: {
-      auto octree_map =
-          std::dynamic_pointer_cast<VolumetricOctree>(occupancy_map);
-      if (octree_map) {
-        return std::make_unique<CoarseToFineIntegrator>(
-            integrator_config.value(), projection_model, posed_range_image,
-            beam_offset_image, measurement_model, std::move(octree_map));
-      } else {
-        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
-                           << " only supports data structures of type "
-                           << MapType::toStr(MapType::kOctree)
-                           << ". Returning nullptr.";
-      }
-      break;
     }
     case IntegratorType::kWaveletIntegrator: {
       auto wavelet_map =

@@ -22,7 +22,6 @@ target_sources(
           map/test_haar_cell.cc
           map/test_hashed_blocks.cc
           map/test_map.cc
-          map/test_volumetric_octree.cc
           utils/bits/test_bit_operations.cc
           utils/data/test_comparisons.cc
           utils/data/test_fill.cc

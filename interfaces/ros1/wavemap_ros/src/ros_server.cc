@@ -191,8 +191,7 @@ bool RosServer::loadMap(const std::filesystem::path& file_path) {
 }
 
 MapBase::Ptr RosServer::createEmptyMap() const {
-  return MapFactory::create(param::convert::toParamValue(nh_private_, "map"),
-                            MapType::kHashedBlocks);
+  return MapFactory::create(param::convert::toParamValue(nh_private_, "map"));
 }
 
 void RosServer::addConfiguredIntegrators() {

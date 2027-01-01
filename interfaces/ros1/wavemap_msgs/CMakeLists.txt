@@ -13,7 +13,6 @@ add_message_files(
   HashedWaveletOctreeBlock.msg
   Index3D.msg
   Map.msg
-  OctreeNode.msg
   WaveletOctree.msg
   WaveletOctreeNode.msg)
 
