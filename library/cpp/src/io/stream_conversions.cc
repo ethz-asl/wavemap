@@ -5,6 +5,102 @@
 #include <stack>
 
 namespace wavemap::io {
+namespace {
+// Deserialize the nodes of an octree, which are stored in depth-first order.
+// Returns false if they can't be read or exceed the given tree height.
+template <typename NodePtrT>
+bool streamToNodes(std::istream& istream, IndexElement tree_height,
+                   NodePtrT root_node) {
+  struct StackElement {
+    NodePtrT node;
+    IndexElement height;
+  };
+  std::stack<StackElement> stack;
+  stack.push({root_node, tree_height});
+  while (!stack.empty()) {
+    auto [node, height] = stack.top();
+    stack.pop();
+
+    // Deserialize the node's (wavelet) detail coefficients
+    const auto read_node = streamable::WaveletOctreeNode::read(istream);
+    if (!istream.good()) {
+      return false;
+    }
+    std::copy(read_node.detail_coefficients.begin(),
+              read_node.detail_coefficients.end(), node->data().begin());
+
+    // Nodes at height 1 describe the map's smallest cells
+    if (height == 1 && read_node.allocated_children_bitset) {
+      return false;
+    }
+
+    // Evaluate which of the node's children are coming next
+    // NOTE: We iterate and add nodes to the stack in decreasing order s.t.
+    //       the nodes are popped from the stack in increasing order.
+    for (int relative_child_idx = OctreeIndex::kNumChildren - 1;
+         0 <= relative_child_idx; --relative_child_idx) {
+      const bool child_exists = bit_ops::is_bit_set(
+          read_node.allocated_children_bitset, relative_child_idx);
+      if (child_exists) {
+        stack.push({&node->getOrAllocateChild(relative_child_idx), height - 1});
+      }
+    }
+  }
+  return true;
+}
+
+// Deserialize a hashed wavelet octree, which can be stored in memory as a
+// regular or a chunked octree.
+template <typename MapT>
+bool streamToHashedOctree(std::istream& istream, std::shared_ptr<MapT>& map) {
+  // Check if the input stream can be read from
+  if (!istream.good()) {
+    return false;
+  }
+
+  // Make sure the map in the input stream is of the correct type
+  if (streamable::StorageFormat::read(istream) !=
+      streamable::StorageFormat::kHashedWaveletOctree) {
+    return false;
+  }
+
+  // Deserialize the map's config and initialize the data structure
+  const auto header = streamable::HashedWaveletOctreeHeader::read(istream);
+  typename MapT::Config config;
+  config.min_cell_width = header.min_cell_width;
+  config.min_log_odds = header.min_log_odds;
+  config.max_log_odds = header.max_log_odds;
+  config.tree_height = header.tree_height;
+  if (!istream.good() || !config.isValid(true)) {
+    return false;
+  }
+  map = std::make_shared<MapT>(config);
+
+  // Deserialize all the blocks
+  for (size_t block_idx = 0; block_idx < header.num_blocks; ++block_idx) {
+    // Deserialize the block header, containing its position and scale coeff.
+    const auto block_header =
+        streamable::HashedWaveletOctreeBlockHeader::read(istream);
+    if (!istream.good()) {
+      return false;
+    }
+    const Index3D block_index{block_header.root_node_offset.x,
+                              block_header.root_node_offset.y,
+                              block_header.root_node_offset.z};
+    auto& block = map->getOrAllocateBlock(block_index);
+    // Wavelet scale coefficient of the block's root node
+    block.getRootScale() = block_header.root_node_scale_coefficient;
+
+    // Deserialize the block's remaining data into octree nodes
+    if (!streamToNodes(istream, config.tree_height, &block.getRootNode())) {
+      return false;
+    }
+  }
+
+  return true;
+}
+}  // namespace
+
 bool mapToStream(const MapBase& map, std::ostream& ostream) {
   // Call the appropriate mapToStream converter based on the map's derived type
   if (const auto* hashed_blocks = dynamic_cast<const HashedBlocks*>(&map);
@@ -57,6 +153,15 @@ bool streamToMap(std::istream& istream, MapBase::Ptr& map) {
       return true;
     }
     case streamable::StorageFormat::kHashedWaveletOctree: {
+      if (auto hashed_chunked_wavelet_octree =
+              std::dynamic_pointer_cast<HashedChunkedWaveletOctree>(map);
+          hashed_chunked_wavelet_octree) {
+        if (!streamToMap(istream, hashed_chunked_wavelet_octree)) {
+          return false;
+        }
+        map = hashed_chunked_wavelet_octree;
+        return true;
+      }
       auto hashed_wavelet_octree =
           std::dynamic_pointer_cast<HashedWaveletOctree>(map);
       if (!streamToMap(istream, hashed_wavelet_octree)) {
@@ -138,6 +243,9 @@ bool streamToMap(std::istream& istream, HashedBlocks::Ptr& map) {
   config.min_cell_width = hashed_blocks_header.min_cell_width;
   config.min_log_odds = hashed_blocks_header.min_log_odds;
   config.max_log_odds = hashed_blocks_header.max_log_odds;
+  if (!istream.good() || !config.isValid(true)) {
+    return false;
+  }
   map = std::make_shared<HashedBlocks>(config);
 
   // Deserialize all the blocks
@@ -231,6 +339,9 @@ bool streamToMap(std::istream& istream, WaveletOctree::Ptr& map) {
   config.min_log_odds = wavelet_octree_header.min_log_odds;
   config.max_log_odds = wavelet_octree_header.max_log_odds;
   config.tree_height = wavelet_octree_header.tree_height;
+  if (!istream.good() || !config.isValid(true)) {
+    return false;
+  }
   map = std::make_shared<WaveletOctree>(config);
 
   // Deserialize the map's data
@@ -239,32 +350,7 @@ bool streamToMap(std::istream& istream, WaveletOctree::Ptr& map) {
   map->getRootScale() = wavelet_octree_header.root_node_scale_coefficient;
 
   // Followed by the remaining data stored in octree nodes
-  std::stack<WaveletOctree::NodeType*> stack;
-  stack.emplace(&map->getRootNode());
-  while (!stack.empty()) {
-    WaveletOctree::NodeType* node = stack.top();
-    stack.pop();
-
-    // Deserialize the node's (wavelet) detail coefficients
-    const auto read_node = streamable::WaveletOctreeNode::read(istream);
-    std::copy(read_node.detail_coefficients.begin(),
-              read_node.detail_coefficients.end(), node->data().begin());
-
-    // Evaluate which of the node's children are coming next
-    // NOTE: We iterate and add nodes to the stack in decreasing order s.t.
-    //       the nodes are popped from the stack in increasing order.
-    for (int relative_child_idx = wavemap::OctreeIndex::kNumChildren - 1;
-         0 <= relative_child_idx; --relative_child_idx) {
-      const bool child_exists = bit_ops::is_bit_set(
-          read_node.allocated_children_bitset, relative_child_idx);
-      if (child_exists) {
-        stack.emplace(&node->getOrAllocateChild(relative_child_idx));
-      }
-    }
-  }
-
-  // Return true if no read errors occurred
-  return istream.good();
+  return streamToNodes(istream, config.tree_height, &map->getRootNode());
 }
 
 bool mapToStream(const HashedWaveletOctree& map, std::ostream& ostream) {
@@ -355,73 +441,7 @@ bool mapToStream(const HashedWaveletOctree& map, std::ostream& ostream) {
 }
 
 bool streamToMap(std::istream& istream, HashedWaveletOctree::Ptr& map) {
-  // Check if the input stream can be read from
-  if (!istream.good()) {
-    return false;
-  }
-
-  // Make sure the map in the input stream is of the correct type
-  if (streamable::StorageFormat::read(istream) !=
-      streamable::StorageFormat::kHashedWaveletOctree) {
-    return false;
-  }
-
-  // Deserialize the map's config and initialize the data structure
-  const auto hashed_wavelet_octree_header =
-      streamable::HashedWaveletOctreeHeader::read(istream);
-  HashedWaveletOctreeConfig config;
-  config.min_cell_width = hashed_wavelet_octree_header.min_cell_width;
-  config.min_log_odds = hashed_wavelet_octree_header.min_log_odds;
-  config.max_log_odds = hashed_wavelet_octree_header.max_log_odds;
-  config.tree_height = hashed_wavelet_octree_header.tree_height;
-  map = std::make_shared<HashedWaveletOctree>(config);
-
-  // Deserialize all the blocks
-  for (size_t block_idx = 0;
-       block_idx < hashed_wavelet_octree_header.num_blocks; ++block_idx) {
-    // Stop if any reading errors occurred
-    if (!istream.good()) {
-      return false;
-    }
-
-    // Deserialize the block header, containing its position and scale coeff.
-    const auto block_header =
-        streamable::HashedWaveletOctreeBlockHeader::read(istream);
-    const Index3D block_index{block_header.root_node_offset.x,
-                              block_header.root_node_offset.y,
-                              block_header.root_node_offset.z};
-    auto& block = map->getOrAllocateBlock(block_index);
-    // Wavelet scale coefficient of the block's root node
-    block.getRootScale() = block_header.root_node_scale_coefficient;
-
-    // Deserialize the block's remaining data into octree nodes
-    std::stack<WaveletOctree::NodeType*> stack;
-    stack.emplace(&block.getRootNode());
-    while (!stack.empty()) {
-      WaveletOctree::NodeType* node = stack.top();
-      stack.pop();
-
-      // Deserialize the node's (wavelet) detail coefficients
-      const auto read_node = streamable::WaveletOctreeNode::read(istream);
-      std::copy(read_node.detail_coefficients.begin(),
-                read_node.detail_coefficients.end(), node->data().begin());
-
-      // Evaluate which of the node's children are coming next
-      // NOTE: We iterate and add nodes to the stack in decreasing order s.t.
-      //       the nodes are popped from the stack in increasing order.
-      for (int relative_child_idx = wavemap::OctreeIndex::kNumChildren - 1;
-           0 <= relative_child_idx; --relative_child_idx) {
-        const bool child_exists = bit_ops::is_bit_set(
-            read_node.allocated_children_bitset, relative_child_idx);
-        if (child_exists) {
-          stack.emplace(&node->getOrAllocateChild(relative_child_idx));
-        }
-      }
-    }
-  }
-
-  // Return true if no read errors occurred
-  return istream.good();
+  return streamToHashedOctree(istream, map);
 }
 
 bool mapToStream(const HashedChunkedWaveletOctree& map, std::ostream& ostream) {
@@ -508,5 +528,9 @@ bool mapToStream(const HashedChunkedWaveletOctree& map, std::ostream& ostream) {
 
   // Return true if no write errors occurred
   return ostream.good();
+}
+
+bool streamToMap(std::istream& istream, HashedChunkedWaveletOctree::Ptr& map) {
+  return streamToHashedOctree(istream, map);
 }
 }  // namespace wavemap::io

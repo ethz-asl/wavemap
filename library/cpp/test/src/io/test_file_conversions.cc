@@ -1,6 +1,8 @@
 #include <unistd.h>
 
+#include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -28,6 +30,11 @@ class FileConversionsTest : public FixtureBase,
   const std::filesystem::path temporary_file_path_ =
       std::filesystem::temp_directory_path() /
       ("wavemap_test_" + std::to_string(getpid()) + ".wvmp");
+
+  // Chunked maps are only loaded as such if the output already is one
+  static MapBase::Ptr getEmptyMapToLoadInto() {
+    return std::make_shared<MapType>(typename MapType::Config{});
+  }
 
   void TearDown() override { std::filesystem::remove(temporary_file_path_); }
 };
@@ -58,35 +65,19 @@ TYPED_TEST(FileConversionsTest, MetadataPreservation) {
 
   // Serialize and deserialize
   ASSERT_TRUE(io::mapToFile(*map_base, this->temporary_file_path_));
-  MapBase::Ptr map_base_round_trip;
+  MapBase::Ptr map_base_round_trip = this->getEmptyMapToLoadInto();
   ASSERT_TRUE(io::fileToMap(this->temporary_file_path_, map_base_round_trip));
   ASSERT_TRUE(map_base_round_trip);
+  typename TypeParam::ConstPtr map_round_trip =
+      std::dynamic_pointer_cast<TypeParam>(map_base_round_trip);
+  ASSERT_TRUE(map_round_trip);
 
-  // TODO(victorr): Add option to deserialize into hashed chunked wavelet
-  //                octrees, instead of implicitly converting them to regular
-  //                hashed wavelet octrees.
-  if constexpr (std::is_same_v<TypeParam, HashedChunkedWaveletOctree>) {
-    HashedWaveletOctree::ConstPtr map_round_trip =
-        std::dynamic_pointer_cast<HashedWaveletOctree>(map_base_round_trip);
-    ASSERT_TRUE(map_round_trip);
-
-    // Check that the metadata still matches the original config
-    EXPECT_EQ(map_round_trip->getMinCellWidth(), config.min_cell_width);
-    EXPECT_EQ(map_round_trip->getMinLogOdds(), config.min_log_odds);
-    EXPECT_EQ(map_round_trip->getMaxLogOdds(), config.max_log_odds);
+  // Check that the metadata still matches the original config
+  EXPECT_EQ(map_round_trip->getMinCellWidth(), config.min_cell_width);
+  EXPECT_EQ(map_round_trip->getMinLogOdds(), config.min_log_odds);
+  EXPECT_EQ(map_round_trip->getMaxLogOdds(), config.max_log_odds);
+  if constexpr (!std::is_same_v<TypeParam, HashedBlocks>) {
     EXPECT_EQ(map_round_trip->getTreeHeight(), config.tree_height);
-  } else {
-    typename TypeParam::ConstPtr map_round_trip =
-        std::dynamic_pointer_cast<TypeParam>(map_base_round_trip);
-    ASSERT_TRUE(map_round_trip);
-
-    // Check that the metadata still matches the original config
-    EXPECT_EQ(map_round_trip->getMinCellWidth(), config.min_cell_width);
-    EXPECT_EQ(map_round_trip->getMinLogOdds(), config.min_log_odds);
-    EXPECT_EQ(map_round_trip->getMaxLogOdds(), config.max_log_odds);
-    if constexpr (!std::is_same_v<TypeParam, HashedBlocks>) {
-      EXPECT_EQ(map_round_trip->getTreeHeight(), config.tree_height);
-    }
   }
 }
 
@@ -108,12 +99,15 @@ TYPED_TEST(FileConversionsTest, InsertionAndLeafVisitor) {
 
     // Serialize and deserialize
     ASSERT_TRUE(io::mapToFile(map_original, this->temporary_file_path_));
-    MapBase::Ptr map_base_round_trip;
+    MapBase::Ptr map_base_round_trip = this->getEmptyMapToLoadInto();
     ASSERT_TRUE(io::fileToMap(this->temporary_file_path_, map_base_round_trip));
     ASSERT_TRUE(map_base_round_trip);
+    typename TypeParam::ConstPtr map_round_trip =
+        std::dynamic_pointer_cast<TypeParam>(map_base_round_trip);
+    ASSERT_TRUE(map_round_trip);
 
     // Check that both maps contain the same leaves
-    map_base_round_trip->forEachLeaf(
+    map_round_trip->forEachLeaf(
         [&map_original](const OctreeIndex& node_index,
                         FloatingPoint round_trip_value) {
           if constexpr (std::is_same_v<TypeParam, HashedBlocks>) {
@@ -127,36 +121,71 @@ TYPED_TEST(FileConversionsTest, InsertionAndLeafVisitor) {
           }
         });
 
-    // TODO(victorr): Remove this special case once deserializing directly
-    //                into HashedChunkedWaveletOctrees is supported
-    if (std::is_same_v<TypeParam, HashedChunkedWaveletOctree>) {
-      HashedWaveletOctree::ConstPtr map_round_trip =
-          std::dynamic_pointer_cast<HashedWaveletOctree>(map_base_round_trip);
-      ASSERT_TRUE(map_round_trip);
-
-      map_original.forEachLeaf([&map_round_trip](const OctreeIndex& node_index,
-                                                 FloatingPoint original_value) {
+    map_original.forEachLeaf([&map_round_trip](const OctreeIndex& node_index,
+                                               FloatingPoint original_value) {
+      if constexpr (std::is_same_v<TypeParam, HashedBlocks>) {
+        EXPECT_EQ(node_index.height, 0);
+        EXPECT_NEAR(original_value,
+                    map_round_trip->getValueOrDefault(node_index.position),
+                    TestFixture::kAcceptableReconstructionError);
+      } else {
         EXPECT_NEAR(original_value, map_round_trip->getCellValue(node_index),
                     TestFixture::kAcceptableReconstructionError);
-      });
-    } else {
-      typename TypeParam::ConstPtr map_round_trip =
-          std::dynamic_pointer_cast<TypeParam>(map_base_round_trip);
-      ASSERT_TRUE(map_round_trip);
-
-      map_original.forEachLeaf([&map_round_trip](const OctreeIndex& node_index,
-                                                 FloatingPoint original_value) {
-        if constexpr (std::is_same_v<TypeParam, HashedBlocks>) {
-          EXPECT_EQ(node_index.height, 0);
-          EXPECT_NEAR(original_value,
-                      map_round_trip->getValueOrDefault(node_index.position),
-                      TestFixture::kAcceptableReconstructionError);
-        } else {
-          EXPECT_NEAR(original_value, map_round_trip->getCellValue(node_index),
-                      TestFixture::kAcceptableReconstructionError);
-        }
-      });
-    }
+      }
+    });
   }
+}
+
+TYPED_TEST(FileConversionsTest, RejectTruncatedFile) {
+  TypeParam map(ConfigGenerator::getRandomConfig<typename TypeParam::Config>());
+  map.addToCellValue(Index3D{-1, 2, 3}, 1.f);
+  ASSERT_TRUE(io::mapToFile(map, this->temporary_file_path_));
+
+  const auto file_size = std::filesystem::file_size(this->temporary_file_path_);
+  for (const auto truncated_size : {file_size - 1, file_size / 2, file_size / 8,
+                                    std::uintmax_t{1}, std::uintmax_t{0}}) {
+    std::filesystem::resize_file(this->temporary_file_path_, truncated_size);
+    MapBase::Ptr loaded_map = this->getEmptyMapToLoadInto();
+    EXPECT_FALSE(io::fileToMap(this->temporary_file_path_, loaded_map))
+        << "For a file truncated from " << file_size << " to " << truncated_size
+        << " bytes";
+  }
+}
+
+TYPED_TEST(FileConversionsTest, RejectInvalidMapSettings) {
+  TypeParam map(ConfigGenerator::getRandomConfig<typename TypeParam::Config>());
+  ASSERT_TRUE(io::mapToFile(map, this->temporary_file_path_));
+
+  // Overwrite the cell width, which directly follows the map type
+  {
+    std::fstream file(this->temporary_file_path_,
+                      std::ios::in | std::ios::out | std::ios::binary);
+    io::streamable::StorageFormat::read(file);
+    file.seekp(file.tellg());
+    const io::streamable::Float invalid_cell_width = -1.f;
+    file.write(reinterpret_cast<const char*>(&invalid_cell_width),
+               sizeof(invalid_cell_width));
+    ASSERT_TRUE(file.good());
+  }
+
+  MapBase::Ptr loaded_map = this->getEmptyMapToLoadInto();
+  EXPECT_FALSE(io::fileToMap(this->temporary_file_path_, loaded_map));
+}
+
+using HashedChunkedFileConversionsTest =
+    FileConversionsTest<HashedChunkedWaveletOctree>;
+
+TEST_F(HashedChunkedFileConversionsTest, LoadAsHashedWaveletOctreeByDefault) {
+  HashedChunkedWaveletOctree map(
+      ConfigGenerator::getRandomConfig<HashedChunkedWaveletOctreeConfig>());
+  const Index3D index{-1, 2, 3};
+  map.addToCellValue(index, 1.f);
+  ASSERT_TRUE(io::mapToFile(map, temporary_file_path_));
+
+  MapBase::Ptr loaded_map;
+  ASSERT_TRUE(io::fileToMap(temporary_file_path_, loaded_map));
+  ASSERT_TRUE(std::dynamic_pointer_cast<HashedWaveletOctree>(loaded_map));
+  EXPECT_NEAR(loaded_map->getCellValue(index), map.getCellValue(index),
+              kAcceptableReconstructionError);
 }
 }  // namespace wavemap

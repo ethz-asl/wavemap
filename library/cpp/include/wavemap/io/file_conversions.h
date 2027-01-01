@@ -8,6 +8,7 @@
 
 namespace wavemap::io {
 bool mapToFile(const MapBase& map, const std::filesystem::path& file_path);
+//! Load a map from a file. The map's type is chosen as in streamToMap.
 bool fileToMap(const std::filesystem::path& file_path, MapBase::Ptr& map);
 }  // namespace wavemap::io
 
