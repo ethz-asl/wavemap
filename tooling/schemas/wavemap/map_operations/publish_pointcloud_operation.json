@@ -15,6 +15,10 @@
       "description": "Threshold in log odds above which cells are classified as occupied.",
       "type": "number"
     },
+    "only_publish_changed_blocks": {
+      "description": "Whether to only publish the obstacles in blocks that changed since the last time. Only works in combination with hash-based map data structures.",
+      "type": "boolean"
+    },
     "topic": {
       "description": "Name of the topic the pointcloud will be published on.",
       "type": "string",

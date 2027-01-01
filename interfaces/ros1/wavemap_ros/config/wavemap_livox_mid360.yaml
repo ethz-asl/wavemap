@@ -46,6 +46,6 @@ inputs:
     topic_type: livox
     measurement_integrator_names: livox_mid360
     undistort_motion: true
-    reprojected_pointcloud_topic_name: "/wavemap/input"
+    undistorted_pointcloud_topic_name: "/wavemap/input"
     topic_queue_length: 10
     max_wait_for_pose: { seconds: 1.0 }
