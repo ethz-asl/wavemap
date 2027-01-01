@@ -9,7 +9,6 @@
 #include "wavemap/core/map/hashed_blocks.h"
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
-#include "wavemap/core/map/wavelet_octree.h"
 #include "wavemap/io/streamable_types.h"
 
 namespace wavemap::io {
@@ -26,9 +25,6 @@ bool streamToMap(std::istream& istream, MapBase::Ptr& map);
 
 bool mapToStream(const HashedBlocks& map, std::ostream& ostream);
 bool streamToMap(std::istream& istream, HashedBlocks::Ptr& map);
-
-bool mapToStream(const WaveletOctree& map, std::ostream& ostream);
-bool streamToMap(std::istream& istream, WaveletOctree::Ptr& map);
 
 bool mapToStream(const HashedWaveletOctree& map, std::ostream& ostream);
 bool streamToMap(std::istream& istream, HashedWaveletOctree::Ptr& map);

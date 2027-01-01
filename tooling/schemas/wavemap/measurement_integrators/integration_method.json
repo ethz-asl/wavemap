@@ -28,7 +28,6 @@
           "type": "string",
           "enum": [
             "fixed_resolution_integrator",
-            "wavelet_integrator",
             "hashed_wavelet_integrator",
             "hashed_chunked_wavelet_integrator"
           ]
@@ -60,7 +59,6 @@
       "enum": [
         "ray_tracing_integrator",
         "fixed_resolution_integrator",
-        "wavelet_integrator",
         "hashed_wavelet_integrator",
         "hashed_chunked_wavelet_integrator"
       ]

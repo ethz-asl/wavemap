@@ -166,7 +166,7 @@ void VoxelVisual::updateMap(bool redraw_all) {
               force_lod_update_ = true;
             }
           });
-    } else {  // Otherwise, draw the whole octree at once (legacy support)
+    } else {  // Otherwise, draw the whole map at once (HashedBlocks)
       const IndexElement num_levels = tree_height + 1;
       VoxelsPerLevel voxels_per_level(num_levels);
       map->forEachLeaf([&voxels_per_level, this, tree_height, min_cell_width](
@@ -200,8 +200,8 @@ void VoxelVisual::updateLOD(const Ogre::Camera& active_camera) {
   }
 
   // Cast the map to its derived hashed map type
-  // NOTE: If the cast fails, we don't need to do anything as non-hashed maps
-  //       are drawn without LODs or the block update queue.
+  // NOTE: If the cast fails, we don't need to do anything, because HashedBlocks
+  //       maps are drawn without LODs or the block update queue.
   if (const auto* hashed_map =
           dynamic_cast<const HashedWaveletOctree*>(map.get());
       hashed_map) {

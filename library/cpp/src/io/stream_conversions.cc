@@ -107,10 +107,6 @@ bool mapToStream(const MapBase& map, std::ostream& ostream) {
       hashed_blocks) {
     return io::mapToStream(*hashed_blocks, ostream);
   }
-  if (const auto* wavelet_octree = dynamic_cast<const WaveletOctree*>(&map);
-      wavelet_octree) {
-    return io::mapToStream(*wavelet_octree, ostream);
-  }
   if (const auto* hashed_wavelet_octree =
           dynamic_cast<const HashedWaveletOctree*>(&map);
       hashed_wavelet_octree) {
@@ -144,14 +140,12 @@ bool streamToMap(std::istream& istream, MapBase::Ptr& map) {
       map = hashed_blocks;
       return true;
     }
-    case streamable::StorageFormat::kWaveletOctree: {
-      auto wavelet_octree = std::dynamic_pointer_cast<WaveletOctree>(map);
-      if (!streamToMap(istream, wavelet_octree)) {
-        return false;
-      }
-      map = wavelet_octree;
-      return true;
-    }
+    case streamable::StorageFormat::kWaveletOctree:
+      WAVEMAP_LOG(Error)
+          << "Could not deserialize map stream to a wavemap map. Maps of type "
+             "\"wavelet_octree\" are no longer supported.";
+      map = nullptr;
+      return false;
     case streamable::StorageFormat::kHashedWaveletOctree: {
       if (auto hashed_chunked_wavelet_octree =
               std::dynamic_pointer_cast<HashedChunkedWaveletOctree>(map);
@@ -275,82 +269,6 @@ bool streamToMap(std::istream& istream, HashedBlocks::Ptr& map) {
 
   // Return true if no read errors occurred
   return istream.good();
-}
-
-bool mapToStream(const WaveletOctree& map, std::ostream& ostream) {
-  // Check if the output stream can be written to
-  if (!ostream.good()) {
-    return false;
-  }
-
-  // Serialize the map's data structure type
-  streamable::StorageFormat storage_format =
-      streamable::StorageFormat::kWaveletOctree;
-  storage_format.write(ostream);
-
-  // Serialize the map and data structure's metadata
-  streamable::WaveletOctreeHeader wavelet_octree_header;
-  wavelet_octree_header.min_cell_width = map.getMinCellWidth();
-  wavelet_octree_header.min_log_odds = map.getMinLogOdds();
-  wavelet_octree_header.max_log_odds = map.getMaxLogOdds();
-  wavelet_octree_header.tree_height = map.getTreeHeight();
-  // Wavelet scale coefficient of the root node
-  wavelet_octree_header.root_node_scale_coefficient = map.getRootScale();
-  wavelet_octree_header.write(ostream);
-
-  // Serialize the map's data (all nodes of the octree)
-  for (const auto& node :
-       map.getNodeIterator<TraversalOrder::kDepthFirstPreorder>()) {
-    // Serialize the node's data
-    streamable::WaveletOctreeNode streamable_node;
-    std::copy(node.data().begin(), node.data().end(),
-              streamable_node.detail_coefficients.begin());
-    // Indicate which of its children will be serialized next
-    for (int relative_child_idx = 0;
-         relative_child_idx < OctreeIndex::kNumChildren; ++relative_child_idx) {
-      if (node.hasChild(relative_child_idx)) {
-        streamable_node.allocated_children_bitset += (1 << relative_child_idx);
-      }
-    }
-    streamable_node.write(ostream);
-  }
-
-  // Return true if no write errors occurred
-  return ostream.good();
-}
-
-bool streamToMap(std::istream& istream, WaveletOctree::Ptr& map) {
-  // Check if the input stream can be read from
-  if (!istream.good()) {
-    return false;
-  }
-
-  // Make sure the map in the input stream is of the correct type
-  if (streamable::StorageFormat::read(istream) !=
-      streamable::StorageFormat::kWaveletOctree) {
-    return false;
-  }
-
-  // Deserialize the map's config and initialize the data structure
-  const auto wavelet_octree_header =
-      streamable::WaveletOctreeHeader::read(istream);
-  WaveletOctreeConfig config;
-  config.min_cell_width = wavelet_octree_header.min_cell_width;
-  config.min_log_odds = wavelet_octree_header.min_log_odds;
-  config.max_log_odds = wavelet_octree_header.max_log_odds;
-  config.tree_height = wavelet_octree_header.tree_height;
-  if (!istream.good() || !config.isValid(true)) {
-    return false;
-  }
-  map = std::make_shared<WaveletOctree>(config);
-
-  // Deserialize the map's data
-  // We start with the scale coefficient stored in the map's root node,
-  // which corresponds to the average value of the entire map
-  map->getRootScale() = wavelet_octree_header.root_node_scale_coefficient;
-
-  // Followed by the remaining data stored in octree nodes
-  return streamToNodes(istream, config.tree_height, &map->getRootNode());
 }
 
 bool mapToStream(const HashedWaveletOctree& map, std::ostream& ostream) {

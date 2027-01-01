@@ -27,7 +27,6 @@ target_sources(
     integrator/projection_model/projector_factory.cc
     integrator/projective/coarse_to_fine/hashed_chunked_wavelet_integrator.cc
     integrator/projective/coarse_to_fine/hashed_wavelet_integrator.cc
-    integrator/projective/coarse_to_fine/wavelet_integrator.cc
     integrator/projective/fixed_resolution/fixed_resolution_integrator.cc
     integrator/projective/projective_integrator.cc
     integrator/ray_tracing/ray_tracing_integrator.cc
@@ -38,7 +37,6 @@ target_sources(
     map/hashed_chunked_wavelet_octree_block.cc
     map/hashed_wavelet_octree.cc
     map/hashed_wavelet_octree_block.cc
-    map/wavelet_octree.cc
     map/map_base.cc
     map/map_factory.cc
     utils/profile/resource_monitor.cc

@@ -68,34 +68,6 @@ WaveletOctreeNode WaveletOctreeNode::read(std::istream& istream) {
   return instance;
 }
 
-void WaveletOctreeHeader::write(std::ostream& ostream) const {
-  ostream.write(reinterpret_cast<const char*>(&min_cell_width),
-                sizeof(min_cell_width));
-  ostream.write(reinterpret_cast<const char*>(&min_log_odds),
-                sizeof(min_log_odds));
-  ostream.write(reinterpret_cast<const char*>(&max_log_odds),
-                sizeof(max_log_odds));
-  ostream.write(reinterpret_cast<const char*>(&tree_height),
-                sizeof(tree_height));
-  ostream.write(reinterpret_cast<const char*>(&root_node_scale_coefficient),
-                sizeof(root_node_scale_coefficient));
-}
-
-WaveletOctreeHeader WaveletOctreeHeader::read(std::istream& istream) {
-  WaveletOctreeHeader instance;
-  istream.read(reinterpret_cast<char*>(&instance.min_cell_width),
-               sizeof(min_cell_width));
-  istream.read(reinterpret_cast<char*>(&instance.min_log_odds),
-               sizeof(min_log_odds));
-  istream.read(reinterpret_cast<char*>(&instance.max_log_odds),
-               sizeof(max_log_odds));
-  istream.read(reinterpret_cast<char*>(&instance.tree_height),
-               sizeof(tree_height));
-  istream.read(reinterpret_cast<char*>(&instance.root_node_scale_coefficient),
-               sizeof(root_node_scale_coefficient));
-  return instance;
-}
-
 void HashedWaveletOctreeBlockHeader::write(std::ostream& ostream) const {
   root_node_offset.write(ostream);
   ostream.write(reinterpret_cast<const char*>(&root_node_scale_coefficient),

@@ -8,7 +8,6 @@
 #include "wavemap/core/integrator/projection_model/projector_factory.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_chunked_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_wavelet_integrator.h"
-#include "wavemap/core/integrator/projective/coarse_to_fine/wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/fixed_resolution/fixed_resolution_integrator.h"
 #include "wavemap/core/integrator/ray_tracing/ray_tracing_integrator.h"
 
@@ -82,21 +81,6 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
       return std::make_unique<FixedResolutionIntegrator>(
           integrator_config.value(), projection_model, posed_range_image,
           beam_offset_image, measurement_model, std::move(occupancy_map));
-    }
-    case IntegratorType::kWaveletIntegrator: {
-      auto wavelet_map =
-          std::dynamic_pointer_cast<WaveletOctree>(occupancy_map);
-      if (wavelet_map) {
-        return std::make_unique<WaveletIntegrator>(
-            integrator_config.value(), projection_model, posed_range_image,
-            beam_offset_image, measurement_model, std::move(wavelet_map));
-      } else {
-        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
-                           << " only supports data structures of type "
-                           << MapType::toStr(MapType::kWaveletOctree)
-                           << ". Returning nullptr.";
-      }
-      break;
     }
     case IntegratorType::kHashedWaveletIntegrator: {
       auto hashed_wavelet_map =

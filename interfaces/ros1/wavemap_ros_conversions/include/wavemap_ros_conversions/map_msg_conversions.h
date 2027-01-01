@@ -12,7 +12,6 @@
 #include <wavemap/core/map/hashed_blocks.h>
 #include <wavemap/core/map/hashed_chunked_wavelet_octree.h>
 #include <wavemap/core/map/hashed_wavelet_octree.h>
-#include <wavemap/core/map/wavelet_octree.h>
 #include <wavemap/core/utils/thread_pool.h>
 #include <wavemap_msgs/Map.h>
 
@@ -29,10 +28,6 @@ bool rosMsgToMap(const wavemap_msgs::Map& msg, MapBase::Ptr& map);
 
 void mapToRosMsg(const HashedBlocks& map, wavemap_msgs::HashedBlocks& msg);
 bool rosMsgToMap(const wavemap_msgs::HashedBlocks& msg, HashedBlocks::Ptr& map);
-
-void mapToRosMsg(const WaveletOctree& map, wavemap_msgs::WaveletOctree& msg);
-bool rosMsgToMap(const wavemap_msgs::WaveletOctree& msg,
-                 WaveletOctree::Ptr& map);
 
 void mapToRosMsg(const HashedWaveletOctree& map,
                  wavemap_msgs::HashedWaveletOctree& msg,

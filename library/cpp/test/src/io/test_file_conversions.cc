@@ -1,5 +1,6 @@
 #include <unistd.h>
 
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -10,10 +11,10 @@
 #include <gtest/gtest.h>
 
 #include "wavemap/core/common.h"
+#include "wavemap/core/map/hashed_blocks.h"
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/map/wavelet_octree.h"
 #include "wavemap/io/file_conversions.h"
 #include "wavemap/test/config_generator.h"
 #include "wavemap/test/fixture_base.h"
@@ -39,9 +40,8 @@ class FileConversionsTest : public FixtureBase,
   void TearDown() override { std::filesystem::remove(temporary_file_path_); }
 };
 
-using MapTypes =
-    ::testing::Types<HashedBlocks, WaveletOctree, HashedWaveletOctree,
-                     HashedChunkedWaveletOctree>;
+using MapTypes = ::testing::Types<HashedBlocks, HashedWaveletOctree,
+                                  HashedChunkedWaveletOctree>;
 TYPED_TEST_SUITE(FileConversionsTest, MapTypes, );
 
 TYPED_TEST(FileConversionsTest, MetadataPreservation) {
@@ -79,6 +79,21 @@ TYPED_TEST(FileConversionsTest, MetadataPreservation) {
   if constexpr (!std::is_same_v<TypeParam, HashedBlocks>) {
     EXPECT_EQ(map_round_trip->getTreeHeight(), config.tree_height);
   }
+}
+
+TYPED_TEST(FileConversionsTest, StorageFormatIdsAreStable) {
+  // NOTE: These IDs are part of the file format. Changing them would make all
+  //       previously saved maps unreadable.
+  constexpr int32_t kExpectedId =
+      std::is_same_v<TypeParam, HashedBlocks> ? 2 : 1;
+  const TypeParam map(
+      ConfigGenerator::getRandomConfig<typename TypeParam::Config>());
+  ASSERT_TRUE(io::mapToFile(map, this->temporary_file_path_));
+
+  int32_t id = -1;
+  std::ifstream file(this->temporary_file_path_, std::ifstream::binary);
+  ASSERT_TRUE(file.read(reinterpret_cast<char*>(&id), sizeof(id)));
+  EXPECT_EQ(id, kExpectedId);
 }
 
 TYPED_TEST(FileConversionsTest, InsertionAndLeafVisitor) {
@@ -187,5 +202,35 @@ TEST_F(HashedChunkedFileConversionsTest, LoadAsHashedWaveletOctreeByDefault) {
   ASSERT_TRUE(std::dynamic_pointer_cast<HashedWaveletOctree>(loaded_map));
   EXPECT_NEAR(loaded_map->getCellValue(index), map.getCellValue(index),
               kAcceptableReconstructionError);
+}
+
+TEST(FileConversionsLegacyTest, RejectsWaveletOctreeFiles) {
+  const std::filesystem::path file_path =
+      std::filesystem::temp_directory_path() /
+      ("wavemap_test_" + std::to_string(getpid()) + "_legacy.wvmp");
+
+  // Write a complete file in the format of the removed WaveletOctree
+  {
+    const int32_t storage_format_id = 0;
+    const std::array<float, 3> cell_width_and_log_odds_limits{0.1f, -2.f, 4.f};
+    const int32_t tree_height = 14;
+    const std::array<float, 8> root_scale_and_details{1.f};
+    const uint8_t allocated_children_bitset = 0;
+    std::ofstream file(file_path, std::ofstream::binary);
+    const auto write = [&file](const auto& value) {
+      file.write(reinterpret_cast<const char*>(&value), sizeof(value));
+    };
+    write(storage_format_id);
+    write(cell_width_and_log_odds_limits);
+    write(tree_height);
+    write(root_scale_and_details);
+    write(allocated_children_bitset);
+    ASSERT_TRUE(file.good());
+  }
+
+  MapBase::Ptr map = std::make_shared<HashedBlocks>(MapBaseConfig{});
+  EXPECT_FALSE(io::fileToMap(file_path, map));
+  EXPECT_EQ(map, nullptr);
+  std::filesystem::remove(file_path);
 }
 }  // namespace wavemap

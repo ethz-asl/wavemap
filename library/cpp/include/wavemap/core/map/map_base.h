@@ -16,13 +16,11 @@ struct MapType : TypeSelector<MapType> {
 
   enum Id : TypeId {
     kHashedBlocks,
-    kWaveletOctree,
     kHashedWaveletOctree,
     kHashedChunkedWaveletOctree
   };
 
-  static constexpr std::array names = {"hashed_blocks", "wavelet_octree",
-                                       "hashed_wavelet_octree",
+  static constexpr std::array names = {"hashed_blocks", "hashed_wavelet_octree",
                                        "hashed_chunked_wavelet_octree"};
 };
 

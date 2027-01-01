@@ -53,18 +53,6 @@ struct WaveletOctreeNode {
   inline static WaveletOctreeNode read(std::istream& istream);
 };
 
-struct WaveletOctreeHeader {
-  Float min_cell_width{};
-  Float min_log_odds{};
-  Float max_log_odds{};
-
-  Int32 tree_height{};
-  Float root_node_scale_coefficient{};
-
-  inline void write(std::ostream& ostream) const;
-  inline static WaveletOctreeHeader read(std::istream& istream);
-};
-
 struct HashedWaveletOctreeBlockHeader {
   Index3D root_node_offset{};
   Float root_node_scale_coefficient{};
@@ -88,6 +76,8 @@ struct HashedWaveletOctreeHeader {
 struct StorageFormat : TypeSelector<StorageFormat> {
   using TypeSelector<StorageFormat>::TypeSelector;
 
+  // NOTE: Map files store these IDs, so never change or reuse them.
+  //       kWaveletOctree is no longer supported. It only reserves ID 0.
   enum Id : TypeId { kWaveletOctree, kHashedWaveletOctree, kHashedBlocks };
 
   static constexpr std::array names = {

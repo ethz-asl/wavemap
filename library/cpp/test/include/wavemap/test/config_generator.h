@@ -11,7 +11,6 @@
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/map/wavelet_octree.h"
 #include "wavemap/core/utils/random_number_generator.h"
 
 namespace wavemap {
@@ -28,17 +27,6 @@ inline MapBaseConfig getRandomConfig<MapBaseConfig>(
   config.min_cell_width = rng.getRandomRealNumber(0.05f, 1.f);
   config.min_log_odds = rng.getRandomRealNumber(-10.f, 0.f);
   config.max_log_odds = rng.getRandomRealNumber(0.f, 10.f);
-  return config;
-}
-
-template <>
-inline WaveletOctreeConfig getRandomConfig<WaveletOctreeConfig>(
-    RandomNumberGenerator& rng) {
-  WaveletOctreeConfig config;
-  config.min_cell_width = rng.getRandomRealNumber(0.05f, 1.f);
-  config.min_log_odds = rng.getRandomRealNumber(-10.f, 0.f);
-  config.max_log_odds = rng.getRandomRealNumber(0.f, 10.f);
-  config.tree_height = rng.getRandomInteger(13, 16);
   return config;
 }
 

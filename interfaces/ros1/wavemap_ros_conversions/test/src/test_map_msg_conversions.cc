@@ -5,10 +5,10 @@
 
 #include <gtest/gtest.h>
 #include <wavemap/core/common.h>
+#include <wavemap/core/map/hashed_blocks.h>
 #include <wavemap/core/map/hashed_chunked_wavelet_octree.h>
 #include <wavemap/core/map/hashed_wavelet_octree.h>
 #include <wavemap/core/map/map_base.h>
-#include <wavemap/core/map/wavelet_octree.h>
 #include <wavemap/test/config_generator.h>
 #include <wavemap/test/fixture_base.h>
 #include <wavemap/test/geometry_generator.h>
@@ -32,9 +32,8 @@ class MapMsgConversionsTest : public FixtureBase,
   static constexpr FloatingPoint kAcceptableReconstructionError = 5e-2f;
 };
 
-using MapTypes =
-    ::testing::Types<HashedBlocks, WaveletOctree, HashedWaveletOctree,
-                     HashedChunkedWaveletOctree>;
+using MapTypes = ::testing::Types<HashedBlocks, HashedWaveletOctree,
+                                  HashedChunkedWaveletOctree>;
 TYPED_TEST_SUITE(MapMsgConversionsTest, MapTypes, );
 
 TYPED_TEST(MapMsgConversionsTest, MetadataPreservation) {
@@ -177,9 +176,6 @@ TYPED_TEST(MapMsgConversionsTest, RejectInvalidMapSettings) {
   for (auto& msg : map_msg.hashed_blocks) {
     msg.min_cell_width = -1.f;
   }
-  for (auto& msg : map_msg.wavelet_octree) {
-    msg.min_cell_width = -1.f;
-  }
   for (auto& msg : map_msg.hashed_wavelet_octree) {
     msg.min_cell_width = -1.f;
   }
@@ -276,13 +272,13 @@ TEST_F(MalformedMapMsgTest, HashedWaveletOctreeBlockWithMalformedNodes) {
   }
 }
 
-TEST_F(MalformedMapMsgTest, KeepExistingMapIfWaveletOctreeIsMalformed) {
+TEST_F(MalformedMapMsgTest, KeepExistingMapIfSettingsAreInvalid) {
   auto map_msg =
-      createMapMsg<WaveletOctree>(kMalformedBlockCell, kValidBlockCell);
-  map_msg.wavelet_octree.front().nodes.pop_back();
+      createMapMsg<HashedWaveletOctree>(kMalformedBlockCell, kValidBlockCell);
+  map_msg.hashed_wavelet_octree.front().min_cell_width = -1.f;
 
   const MapBase::Ptr original_map =
-      std::make_shared<WaveletOctree>(WaveletOctreeConfig{});
+      std::make_shared<HashedWaveletOctree>(HashedWaveletOctreeConfig{});
   MapBase::Ptr map = original_map;
   EXPECT_FALSE(convert::rosMsgToMap(map_msg, map));
   EXPECT_EQ(map, original_map);
@@ -308,5 +304,19 @@ TYPED_TEST(MapMsgConversionsTest, RemoveCellsThatAreNoLongerInTheMap) {
 
   EXPECT_NEAR(received_map->getCellValue(old_cell), 0.f, 1e-3f);
   EXPECT_NEAR(received_map->getCellValue(new_cell), 1.f, 1e-3f);
+}
+
+TEST(MapMsgConversionsLegacyTest, RejectsWaveletOctreeMsgs) {
+  wavemap_msgs::Map map_msg;
+  auto& octree_msg = map_msg.wavelet_octree.emplace_back();
+  octree_msg.min_cell_width = 0.1f;
+  octree_msg.min_log_odds = -2.f;
+  octree_msg.max_log_odds = 4.f;
+  octree_msg.tree_height = 14;
+  octree_msg.nodes.emplace_back();
+
+  MapBase::Ptr map = std::make_shared<HashedBlocks>(MapBaseConfig{});
+  EXPECT_FALSE(convert::rosMsgToMap(map_msg, map));
+  EXPECT_EQ(map, nullptr);
 }
 }  // namespace wavemap

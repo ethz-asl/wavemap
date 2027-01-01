@@ -4,7 +4,7 @@ general:
   allow_reset_map_service: true
 
 map:
-  type: wavelet_octree
+  type: hashed_chunked_wavelet_octree
   min_cell_width: { meters: 0.2 }
 
 map_operations:
@@ -36,7 +36,7 @@ measurement_integrators:
       scaling_free: 0.2
       scaling_occupied: 0.4
     integration_method:
-      type: wavelet_integrator
+      type: hashed_chunked_wavelet_integrator
       min_range: { meters: 1.0 }
       max_range: { meters: 20.0 }
 
