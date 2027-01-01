@@ -4,7 +4,6 @@ ARG CATKIN_WS_PATH=${USER_HOME}/catkin_ws
 ARG CCACHE_DIR=${USER_HOME}/ccache
 ARG ROS_HOME=${USER_HOME}/.ros
 ARG REPOSITORY_NAME=wavemap
-ARG PACKAGE_NAME=wavemap_all
 
 # hadolint ignore=DL3006
 FROM $FROM_IMAGE AS source-filter
@@ -74,28 +73,3 @@ RUN sed --in-place \
       's|^source .*|source "'$CATKIN_WS_PATH'/devel/setup.bash"|' \
       /ros_entrypoint.sh && \
     echo "source '$CATKIN_WS_PATH'/devel/setup.bash" >> ~/.bashrc
-
-
-FROM workspace AS workspace-builder
-
-# Build our package
-ARG CATKIN_WS_PATH
-ARG PACKAGE_NAME
-WORKDIR $CATKIN_WS_PATH
-RUN catkin build --no-status --force-color $PACKAGE_NAME
-
-
-FROM workspace AS workspace-built
-
-# Pull in the compiled catkin workspace (but without ccache files etc)
-ARG CATKIN_WS_PATH
-WORKDIR $CATKIN_WS_PATH
-COPY --from=workspace-builder $CATKIN_WS_PATH .
-
-
-FROM scratch AS workspace-builder-ccache-extractor
-
-# Extract the ccache cache directory from the workspace-builder stage
-ARG CCACHE_DIR
-WORKDIR /
-COPY --from=workspace-builder $CCACHE_DIR .
