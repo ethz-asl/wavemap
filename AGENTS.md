@@ -7,7 +7,7 @@ Wavemap is a fast multi-resolution volumetric mapping library. Robots plan and a
 - `library/cpp`: C++17 library, split into `core` (maps, integrators, queries), `io` and `pipeline`. It must not depend on ROS.
 - `library/python`: `pywavemap`, the nanobind bindings for the C++ library.
 - `interfaces/ros1`: ROS1 messages, conversions, server, RViz plugin and examples. Only gets bug fixes and updates for library changes.
-- `interfaces/ros2`: ROS2 packages. New ROS features go here.
+- `interfaces/ros2`: ROS2 messages, conversions and examples. New ROS features go here.
 - `examples`, `docs` (Sphinx and Doxygen) and `tooling` (scripts, Dockerfiles and JSON schemas for configs).
 
 ## Principles
@@ -30,6 +30,10 @@ cmake --build build --parallel "$(nproc)"
 # Python
 python -m pip install -v './library/python[test]'
 pytest -rAv ./library/python/
+
+# ROS2 (in a colcon workspace with wavemap in its src directory)
+colcon build --packages-up-to wavemap_all --cmake-args -DCMAKE_BUILD_TYPE=Release -DDCHECK_ALWAYS_ON=ON
+colcon test --packages-up-to wavemap_all && colcon test-result --verbose
 
 # Linters and formatters (stage new files first)
 pre-commit run --all-files
@@ -159,6 +163,7 @@ Update the docs and examples in the same pull request as the code. Outdated inst
 |---|---|
 | C++ API | Doxygen comments, `docs/pages/tutorials/cpp.rst` and `examples/cpp` |
 | Python API | Docstrings in `library/python/src`, `docs/python_api/index.rst`, `docs/pages/tutorials/python.rst` and `examples/python` |
+| ROS2 messages, topics, services or launch files | `docs/pages/tutorials/ros2.rst` and `interfaces/ros2/wavemap_examples_ros2` |
 | ROS1 topics, services, launch files or messages | `docs/pages/tutorials/ros1.rst`, `docs/pages/demos.rst` and `interfaces/ros1/wavemap_examples_ros1` |
 | Config option or default value | `//!` comments on the config's members and `docs/pages/parameters` |
 | Dependencies, build options or supported platforms | `docs/pages/installation`, `tooling/docker` and `README.md` |
