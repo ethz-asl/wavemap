@@ -11,7 +11,7 @@ Regular install
 ***************
 .. _python-install-build-deps:
 
-First, make sure the necessary dependencies to build C++ and Python packages are available:
+Pywavemap requires Python 3.10 or newer. First, make sure the necessary dependencies to build C++ and Python packages are available:
 
 .. tab-set-code::
 
@@ -89,7 +89,7 @@ Next, clone wavemap's code to your machine:
 
 Since editable installs are no longer built in an isolated environment, all build dependencies must be available on your system::
 
-      pip3 install nanobind scikit-build-core
+      pip3 install "nanobind>=3.1" scikit-build-core
       pip3 install typing_extensions  # Only needed for Python < 3.11
 
 You can then install pywavemap with incremental rebuilds using::
