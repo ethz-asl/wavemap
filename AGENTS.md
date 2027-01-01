@@ -178,7 +178,7 @@ Update the docs and examples in the same pull request as the code. Outdated inst
 
 - Never commit directly to `main`. Name branches `feature/<snake_case>`.
 - Write commit subjects in the imperative, such as "Fix rounding of negative indices".
-- Fill in `.github/pull_request_template.md` and delete its hints. The title and description become the commit message once merged to `main`, so keep them short and put notes for reviewers in PR comments.
+- Fill in `.github/pull_request_template.md` and delete its hints. The title and description become the commit message once merged to `main`, so keep them short and put notes for reviewers in PR comments. Follow `.claude/skills/pr-description/SKILL.md` when writing them.
 - Don't edit changelogs or version numbers. `tooling/scripts/prepare_release.py` updates them at release time.
 - Pin GitHub Actions to a full commit SHA with a version comment, and give jobs the least permissions they need.
 - Branch protection matches CI job names. Point out any renamed job so a maintainer can update the required checks.
