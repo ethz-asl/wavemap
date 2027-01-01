@@ -11,10 +11,12 @@
 #include "wavemap_ros/inputs/depth_image_topic_input.h"
 #include "wavemap_ros/inputs/pointcloud_topic_input.h"
 #include "wavemap_ros/ros_server.h"
+#include "wavemap_ros/utils/ros_log_sink.h"
 
 using namespace wavemap;  // NOLINT
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wavemap_rosbag_processor");
+  logging::setSink(logToRosConsole);
 
   // Setup the wavemap server node
   ros::NodeHandle nh;
