@@ -161,6 +161,9 @@ ConfigBase<ConfigDerivedT, num_members, CustomMemberTypes...>::from(
     WAVEMAP_LOG(Warning) << "Ignoring unknown param with name " << param_name;
   }
 
+  if (!config.isValid(/*verbose=*/true)) {
+    return std::nullopt;
+  }
   return config;
 }
 

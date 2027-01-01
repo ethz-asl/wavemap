@@ -13,7 +13,9 @@ struct TestConfig : ConfigBase<TestConfig, 4> {
 
   static MemberMap memberMap;
 
-  bool isValid(bool /*verbose*/) const override { return true; }
+  bool isValid(bool verbose) const override {
+    return IS_PARAM_GT(count, 0, verbose);
+  }
 };
 
 DECLARE_CONFIG_MEMBERS(TestConfig,
@@ -42,6 +44,12 @@ TEST(ConfigBaseTest, LoadFromParams) {
   EXPECT_EQ(config->count, 3);
   EXPECT_EQ(config->distance, 4.f);
   EXPECT_EQ(config->name, "loaded");
+}
+
+TEST(ConfigBaseTest, RejectInvalidParams) {
+  EXPECT_TRUE(TestConfig::from(param::Value{param::Map{}}));
+  EXPECT_FALSE(
+      TestConfig::from(param::Value{param::Map{{"count", param::Value{0}}}}));
 }
 
 TEST(ConfigBaseTest, EqualityOperators) {
