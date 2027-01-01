@@ -32,5 +32,9 @@ else ()
   include("${CMAKE_CURRENT_LIST_DIR}/glog/glog.cmake")
 endif ()
 
+# Threads
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 # Optional dependencies
 find_package(tracy QUIET)
