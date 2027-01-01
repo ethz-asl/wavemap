@@ -1,5 +1,7 @@
 #include "wavemap/core/utils/profile/resource_monitor.h"
 
+#include <unistd.h>
+
 #include <fstream>
 #include <iomanip>
 #include <optional>
