@@ -1,0 +1,28 @@
+<!-- Map with an Ouster LiDAR.
+     Requires ouster_ros, and an odometry system that publishes the pose of the
+     sensor (frame os_sensor) in the world frame (odom) on /tf. -->
+<launch>
+  <arg name="sensor_hostname"
+       description="Hostname or IP address of the sensor."/>
+  <arg name="lidar_mode" default="1024x10"
+       description="Columns x rate. Must match the config's azimuth cells."/>
+  <arg name="timestamp_mode" default="TIME_FROM_ROS_TIME"
+       description="Clock for the timestamps. Must match the odometry."/>
+  <arg name="config_file"
+       default="$(find-pkg-share wavemap_ros)/config/wavemap_ouster_os0.yaml"
+       description="Path to the YAML file with wavemap's settings."/>
+
+  <include file="$(find-pkg-share ouster_ros)/launch/sensor.launch.xml">
+    <arg name="sensor_hostname" value="$(var sensor_hostname)"/>
+    <arg name="lidar_mode" value="$(var lidar_mode)"/>
+    <arg name="timestamp_mode" value="$(var timestamp_mode)"/>
+    <!-- NOTE: Wavemap's Ouster projection model expects points in the sensor
+               frame, while the driver uses the LiDAR frame by default. -->
+    <arg name="point_cloud_frame" value="os_sensor"/>
+    <arg name="viz" value="false"/>
+  </include>
+
+  <include file="$(find-pkg-share wavemap_ros)/launch/wavemap_server.launch.xml">
+    <arg name="config_file" value="$(var config_file)"/>
+  </include>
+</launch>

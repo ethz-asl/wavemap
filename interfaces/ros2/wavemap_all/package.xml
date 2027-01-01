@@ -15,6 +15,7 @@
   <exec_depend>wavemap</exec_depend>
   <exec_depend>wavemap_examples_ros2</exec_depend>
   <exec_depend>wavemap_msgs</exec_depend>
+  <exec_depend>wavemap_ros</exec_depend>
   <exec_depend>wavemap_ros_conversions</exec_depend>
 
   <export>

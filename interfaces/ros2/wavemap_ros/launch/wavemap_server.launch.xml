@@ -1,0 +1,11 @@
+<launch>
+  <arg name="config_file"
+       description="Path to the YAML file with wavemap's settings."/>
+  <arg name="use_sim_time" default="false"
+       description="Use the time from /clock, for example to play bags."/>
+
+  <node pkg="wavemap_ros" exec="ros_server" name="wavemap" output="screen">
+    <param name="config_file" value="$(var config_file)" type="str"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+  </node>
+</launch>

@@ -69,6 +69,7 @@ repos:
         args: [ --std=c++17, --language=c++, --force, --quiet,
                 --library=googletest, --library=qt,
                 --library=tooling/cppcheck/gazebo.cfg,
+                "-DRCLCPP_VERSION_GTE(major,minor,patch)=1",
                 "--enable=warning,performance,portability",
                 "--suppress=uninitMemberVarNoCtor",
                 "--suppress=syntaxError:**/test/**/test_*.cc",
