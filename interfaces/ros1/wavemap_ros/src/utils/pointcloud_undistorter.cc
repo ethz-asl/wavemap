@@ -13,29 +13,29 @@ PointcloudUndistorter::Result PointcloudUndistorter::undistortPointcloud(
   ProfilerZoneScoped;
   using undistortion::TimeAbsolute;
 
-  // Get the time interval
+  // Divide the time interval spanned by the pointcloud into equal steps
+  // NOTE: The step size is rounded up to make sure that the last pose never
+  //       precedes the last point, and that the step size is never zero.
   const TimeAbsolute start_time = stamped_pointcloud.getStartTime();
   const TimeAbsolute end_time = stamped_pointcloud.getEndTime();
-
-  // Calculate the step size for the undistortion transform buffer
-  const auto& points = stamped_pointcloud.getPoints();
-  const int num_time_steps = num_interpolation_intervals_per_cloud_ + 1;
   const TimeAbsolute step_size =
-      (points.back().time_offset - points.front().time_offset) /
-      (num_interpolation_intervals_per_cloud_ - 1);
-  const TimeAbsolute buffer_start_time = start_time - step_size;
-  const TimeAbsolute buffer_end_time = end_time + step_size;
+      (end_time - start_time) / num_interpolation_intervals_per_cloud_ + 1;
+  const int num_time_steps = num_interpolation_intervals_per_cloud_ + 1;
+  const TimeAbsolute last_pose_time =
+      start_time + num_interpolation_intervals_per_cloud_ * step_size;
 
   // Make sure all transforms are available
+  // NOTE: We check the end time first, because pointclouds that are newer than
+  //       the latest transform can still be processed later on.
   if (!transformer_->isTransformAvailable(
           fixed_frame, stamped_pointcloud.getSensorFrame(),
-          convert::nanoSecondsToRosTime(buffer_start_time))) {
-    return Result::kStartTimeNotInTfBuffer;
+          convert::nanoSecondsToRosTime(last_pose_time))) {
+    return Result::kEndTimeNotInTfBuffer;
   }
   if (!transformer_->isTransformAvailable(
           fixed_frame, stamped_pointcloud.getSensorFrame(),
-          convert::nanoSecondsToRosTime(buffer_end_time))) {
-    return Result::kEndTimeNotInTfBuffer;
+          convert::nanoSecondsToRosTime(start_time))) {
+    return Result::kStartTimeNotInTfBuffer;
   }
 
   // Buffer the transforms
