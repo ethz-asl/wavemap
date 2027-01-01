@@ -6,7 +6,8 @@ Wavemap is a fast multi-resolution volumetric mapping library. Robots plan and a
 
 - `library/cpp`: C++17 library, split into `core` (maps, integrators, queries), `io` and `pipeline`. It must not depend on ROS.
 - `library/python`: `pywavemap`, the nanobind bindings for the C++ library.
-- `interfaces/ros1`: ROS1 messages, conversions, server and RViz plugin.
+- `interfaces/ros1`: ROS1 messages, conversions, server, RViz plugin and examples. Only gets bug fixes and updates for library changes.
+- `interfaces/ros2`: ROS2 packages. New ROS features go here.
 - `examples`, `docs` (Sphinx and Doxygen) and `tooling` (scripts, Dockerfiles and JSON schemas for configs).
 
 ## Principles
@@ -39,6 +40,7 @@ pre-commit run --all-files
 - Measure performance in a separate Release build, which skips these checks. Release is the default build type.
 - Use `-DUSE_ASAN=ON`, `-DUSE_UBSAN=ON` or `-DUSE_TSAN=ON`, each in its own directory such as `build/asan`, for changes to memory handling, arithmetic or threading.
 - Binaries target the build machine's CPU (`-march=native`). For Valgrind or other machines, set `-DUSE_MARCH=x86-64-v3`.
+- The ROS2 packages are enabled by default. To work with the ROS1 packages instead, run `mv interfaces/ros1/CATKIN_IGNORE interfaces/ros2/`. Don't commit this change.
 - For ROS1 changes, run `tooling/scripts/build_and_test_all.sh` in a catkin workspace. It doesn't cover the Python bindings.
 - The hooks need `pre-commit` 3.2 or newer.
 
@@ -157,7 +159,7 @@ Update the docs and examples in the same pull request as the code. Outdated inst
 |---|---|
 | C++ API | Doxygen comments, `docs/pages/tutorials/cpp.rst` and `examples/cpp` |
 | Python API | Docstrings in `library/python/src`, `docs/python_api/index.rst`, `docs/pages/tutorials/python.rst` and `examples/python` |
-| ROS1 topics, services, launch files or messages | `docs/pages/tutorials/ros1.rst`, `docs/pages/demos.rst` and `examples/ros1` |
+| ROS1 topics, services, launch files or messages | `docs/pages/tutorials/ros1.rst`, `docs/pages/demos.rst` and `interfaces/ros1/wavemap_examples_ros1` |
 | Config option or default value | `//!` comments on the config's members and `docs/pages/parameters` |
 | Dependencies, build options or supported platforms | `docs/pages/installation`, `tooling/docker` and `README.md` |
 
@@ -172,7 +174,8 @@ Update the docs and examples in the same pull request as the code. Outdated inst
 - Breaking API changes are acceptable when they make wavemap simpler, but they ship in the next breaking release. Flag them and include a before-and-after migration example.
 - Treat changes to the `.wvmp` file format as breaking, and ask first.
 - We're reducing the number of dependencies. Ask before adding one.
-- We plan to port the ROS1 interface to ROS 2. Keep reusable logic in `library/cpp`, and keep ROS code thin.
+- New ROS features are ROS2 only. Once ROS1 support gets in the way of an improvement to the library, we'll tag the last release that supports it and remove `interfaces/ros1`.
+- Keep reusable logic in `library/cpp`, and keep ROS code thin. Don't share ROS code between the ROS1 and ROS2 interfaces.
 
 ## Git, pull requests and CI
 
@@ -186,7 +189,7 @@ Update the docs and examples in the same pull request as the code. Outdated inst
 
 ## Before you finish
 
-1. Build and run the tests for every interface you changed (C++, Python, ROS1).
+1. Build and run the tests for every interface you changed (C++, Python, ROS1, ROS2).
 1. Run `pre-commit` and fix what it reports.
 1. Update the affected docs and examples.
 1. Reread the diff and remove unrelated changes and unneeded complexity.

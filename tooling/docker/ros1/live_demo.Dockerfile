@@ -69,7 +69,8 @@ RUN catkin build --force-color ouster_ros pico_flexx_driver livox_ros_driver2 fa
 # Checkout the demo branch
 ARG WAVEMAP_BRANCH
 RUN rm -rf src/wavemap && \
-    git clone -b ${WAVEMAP_BRANCH} https://github.com/ethz-asl/wavemap src/wavemap
+    git clone -b ${WAVEMAP_BRANCH} https://github.com/ethz-asl/wavemap src/wavemap && \
+    mv src/wavemap/interfaces/ros1/CATKIN_IGNORE src/wavemap/interfaces/ros2/
 
 # Build wavemap
 RUN catkin build --force-color wavemap_all

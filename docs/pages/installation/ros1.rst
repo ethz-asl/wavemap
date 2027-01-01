@@ -57,6 +57,11 @@ Next, clone the code for wavemap and its catkin dependencies. We recommend using
       cd ~/catkin_ws/src
       git clone https://github.com/ethz-asl/wavemap.git
 
+Wavemap's repository contains packages for ROS1 and ROS2. The ROS2 packages are enabled by default. To switch to the ROS1 packages, move the ``CATKIN_IGNORE`` file that hides them to the ROS2 directory::
+
+    cd ~/catkin_ws/src/wavemap
+    mv interfaces/ros1/CATKIN_IGNORE interfaces/ros2/
+
 Make sure rosdep is initialized::
 
     sudo rosdep init

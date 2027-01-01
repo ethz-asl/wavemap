@@ -54,11 +54,13 @@ pkgs = {
         Pkg('wavemap_all', PkgType.ROS1, 'interfaces/ros1/wavemap_all', [])
     ],
     'helpers': [
-        Pkg('catkin_setup', PkgType.ROS1, 'tooling/packages/catkin_setup', []),
+        Pkg('catkin_setup', PkgType.ROS1, 'interfaces/ros1/catkin_setup',
+            ['tooling/packages/catkin_setup']),
     ],
     'examples': [
         Pkg('wavemap_examples_cpp', PkgType.CPP, 'examples/cpp', []),
-        Pkg('wavemap_examples_ros1', PkgType.ROS1, 'examples/ros1', []),
+        Pkg('wavemap_examples_ros1', PkgType.ROS1,
+            'interfaces/ros1/wavemap_examples_ros1', ['examples/ros1']),
         Pkg('wavemap_examples_python', PkgType.PYTHON, 'examples/python', [])
     ]
 }

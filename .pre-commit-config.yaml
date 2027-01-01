@@ -132,14 +132,22 @@ repos:
 
   - repo: local
     hooks:
-      - name: Check ROS package manifest schema conformance
+      - name: Check ROS1 package manifest schema conformance
         id: xmlschema-validate
         entry: xmlschema-validate -v
         language: python
         additional_dependencies: [ xmlschema==4.3.2 ]
         types: [ file ]
-        files: (package.xml)$
+        files: ^interfaces/ros1/.*package\.xml$
         args: [ --schema, tooling/schemas/xml/package_format2.xsd ]
+      - name: Check ROS2 package manifest schema conformance
+        id: xmlschema-validate
+        entry: xmlschema-validate -v
+        language: python
+        additional_dependencies: [ xmlschema==4.3.2 ]
+        types: [ file ]
+        files: ^interfaces/ros2/.*package\.xml$
+        args: [ --schema, tooling/schemas/xml/package_format3.xsd ]
       - name: Check ROS launch file schema conformance
         id: xmlschema-validate
         entry: xmlschema-validate -v
