@@ -26,6 +26,26 @@ To forward wavemap's messages to your own logging framework, register a function
 
 Note that this function might be called from multiple threads at once.
 
+.. _configuration_general_python:
+
+Python API
+**********
+Just like the C++ library, pywavemap is configured through its individual components and has no general config.
+
+Its messages are forwarded to the ``"pywavemap"`` logger of Python's `logging <https://docs.python.org/3/library/logging.html>`_ module. Unless you configure this module, warnings and errors are printed to `stderr` without their severity or location, and info messages are hidden. To show all messages, including these details, call:
+
+.. code-block:: python
+
+  import logging
+
+  logging.basicConfig(
+      format="[%(levelname)s] %(filename)s:%(lineno)d: %(message)s")
+  logging.getLogger("pywavemap").setLevel(logging.INFO)
+
+Messages from wavemap's internal worker threads are always printed to `stderr`. They are only logged if an internal check fails, right before the program is aborted.
+
+Note that other Python threads can run while a message is being logged. If you use the same ``Pipeline`` or map from multiple threads, protect it with a lock.
+
 ROS1 Interface
 **************
 When using wavemap's ROS1 server, the following ``general`` settings are available:

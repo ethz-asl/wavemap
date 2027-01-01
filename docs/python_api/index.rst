@@ -45,9 +45,6 @@ Python API
 .. automethod:: pywavemap.convert.point_to_nearest_index
 .. automethod:: pywavemap.convert.point_to_node_index
 
-.. automodule:: pywavemap.logging
-.. automethod:: pywavemap.logging.set_level
-
 .. automodule:: pywavemap.param
 .. autoclass:: pywavemap.param.Value
     :members:
