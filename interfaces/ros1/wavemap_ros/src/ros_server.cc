@@ -1,6 +1,7 @@
 #include "wavemap_ros/ros_server.h"
 
 #include <memory>
+#include <typeinfo>
 #include <utility>
 
 #include <std_srvs/Trigger.h>
@@ -41,15 +42,13 @@ RosServer::RosServer(ros::NodeHandle nh, ros::NodeHandle nh_private)
 RosServer::RosServer(ros::NodeHandle nh, ros::NodeHandle nh_private,
                      const RosServerConfig& config)
     : config_(config.checkValid()),
+      nh_private_(nh_private),
       transformer_(std::make_shared<TfTransformer>()) {
   // Set the logging level
   config_.logging_level.applyToRosConsole();
 
   // Setup data structure
-  const auto data_structure_params =
-      param::convert::toParamValue(nh_private, "map");
-  occupancy_map_ =
-      MapFactory::create(data_structure_params, MapType::kHashedBlocks);
+  occupancy_map_ = createEmptyMap();
   CHECK_NOTNULL(occupancy_map_);
 
   // Setup thread pool
@@ -70,12 +69,7 @@ RosServer::RosServer(ros::NodeHandle nh, ros::NodeHandle nh_private,
   }
 
   // Add measurement integrators to pipeline
-  const param::Map measurement_integrator_param_map =
-      param::convert::toParamMap(nh_private, "measurement_integrators");
-  for (const auto& [integrator_name, integrator_params] :
-       measurement_integrator_param_map) {
-    pipeline_->addIntegrator(integrator_name, integrator_params);
-  }
+  addConfiguredIntegrators();
 
   // Setup measurement inputs
   const param::Array input_param_array =
@@ -165,7 +159,49 @@ bool RosServer::saveMap(const std::filesystem::path& file_path) const {
 }
 
 bool RosServer::loadMap(const std::filesystem::path& file_path) {
-  return io::fileToMap(file_path, occupancy_map_);
+  // Load the file into a new map, to keep the current map if loading fails
+  // NOTE: We start from an empty map of the configured type, because files only
+  //       load into chunked octrees if the given map already is one.
+  MapBase::Ptr loaded_map = createEmptyMap();
+  if (!loaded_map) {
+    return false;
+  }
+  if (!io::fileToMap(file_path, loaded_map)) {
+    ROS_ERROR_STREAM("Could not load map from file " << file_path << ".");
+    return false;
+  }
+  const MapBase& current_map_ref = *occupancy_map_;
+  const MapBase& loaded_map_ref = *loaded_map;
+  if (typeid(loaded_map_ref) != typeid(current_map_ref)) {
+    ROS_ERROR_STREAM("Could not load map from file "
+                     << file_path
+                     << ". Its type does not match the map type that the "
+                        "server is configured to use.");
+    return false;
+  }
+
+  // Switch to the new map
+  occupancy_map_ = std::move(loaded_map);
+  pipeline_->setMap(occupancy_map_);
+  addConfiguredIntegrators();
+
+  // Publish it right away, instead of waiting for the next measurement
+  pipeline_->runOperations(/*force_run_all=*/true);
+  return true;
+}
+
+MapBase::Ptr RosServer::createEmptyMap() const {
+  return MapFactory::create(param::convert::toParamValue(nh_private_, "map"),
+                            MapType::kHashedBlocks);
+}
+
+void RosServer::addConfiguredIntegrators() {
+  const param::Map measurement_integrator_param_map =
+      param::convert::toParamMap(nh_private_, "measurement_integrators");
+  for (const auto& [integrator_name, integrator_params] :
+       measurement_integrator_param_map) {
+    pipeline_->addIntegrator(integrator_name, integrator_params);
+  }
 }
 
 void RosServer::advertiseServices(ros::NodeHandle& nh_private) {

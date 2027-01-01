@@ -30,8 +30,8 @@ Publishing maps
 ===============
 Wavemap's ROS server offers multiple ways to publish its maps to ROS topics, enabling visualization and usage by other ROS nodes. Please refer to the documentation on :ref:`ROS1 map operations <configuration_map_operations_ros1>` for an overview of the available options.
 
-Saving maps
-===========
+Saving and loading maps
+=======================
 The server's map can also be written to disk by calling its ``save_map`` service as follows:
 
 .. code-block:: bash
@@ -39,6 +39,14 @@ The server's map can also be written to disk by calling its ``save_map`` service
     rosservice call /wavemap/save_map "file_path: '/path/to/your/map.wvmp'"
 
 Saved maps can subsequently be used :ref:`in C++ <cpp-code-examples-read-map>` (with or without ROS) and :ref:`in Python <python-code-examples-read-map>`.
+
+To continue mapping from a saved map, load it with the ``load_map`` service:
+
+.. code-block:: bash
+
+    rosservice call /wavemap/load_map "file_path: '/path/to/your/map.wvmp'"
+
+This replaces the server's current map. The saved map must have the same :doc:`type <../parameters/map>` as the map in the server's config. Maps of type ``hashed_wavelet_octree`` and ``hashed_chunked_wavelet_octree`` use the same file format and can be loaded into either.
 
 Your own code
 *************

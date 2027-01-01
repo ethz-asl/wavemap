@@ -68,19 +68,29 @@ class RosServer {
   void clearInputs() { inputs_.clear(); }
 
   bool saveMap(const std::filesystem::path& file_path) const;
+  //! Replace the map with one from a file, and continue mapping into it.
+  //! Returns false and keeps the current map if the file could not be read or
+  //! its map type differs from the type the server is configured to use.
+  //! The measurement integrators are recreated from the ROS params, which drops
+  //! those that were added through the C++ API.
   bool loadMap(const std::filesystem::path& file_path);
 
  private:
   const RosServerConfig config_;
 
+  // Node handle used to read the map and integrator params
+  const ros::NodeHandle nh_private_;
+
   // Map data structure
   MapBase::Ptr occupancy_map_;
+  MapBase::Ptr createEmptyMap() const;
 
   // Threadpool shared among all input handlers and operations
   std::shared_ptr<ThreadPool> thread_pool_;
 
   // Map management pipeline
   std::shared_ptr<Pipeline> pipeline_;
+  void addConfiguredIntegrators();
 
   // Measurement and pose inputs
   std::vector<std::unique_ptr<RosInputBase>> inputs_;
