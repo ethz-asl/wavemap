@@ -5,7 +5,7 @@ ROS1 (catkin)
 .. rstcheck: ignore-roles=gh_file
 
 If you would like to quickly try out wavemap or if you're not already using Ubuntu Noetic and ROS1, we recommend running wavemap in Docker.
-For active wavemap development, it is probably easiest to install wavemap directly on your system.
+For active wavemap development, we recommend using our :ref:`VS Code dev container <contributing-dev-containers>` or installing wavemap directly on your system.
 
 .. _installation-ros1-docker:
 

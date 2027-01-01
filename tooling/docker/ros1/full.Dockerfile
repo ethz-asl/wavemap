@@ -67,9 +67,28 @@ RUN . /opt/ros/noetic/setup.sh && \
     catkin build catkin_setup --no-status && \
     ccache --clear
 
-# Update the entrypoint to source the workspace
+# Source the workspace in the entrypoint and in all interactive shells
 # hadolint ignore=SC2086
 RUN sed --in-place \
       's|^source .*|source "'$CATKIN_WS_PATH'/devel/setup.bash"|' \
       /ros_entrypoint.sh && \
-    echo "source '$CATKIN_WS_PATH'/devel/setup.bash" >> ~/.bashrc
+    echo "source '$CATKIN_WS_PATH'/devel/setup.bash" >> /etc/bash.bashrc
+
+
+FROM workspace AS devcontainer
+
+# Install debugging tools and sudo
+# hadolint ignore=DL3008
+RUN apt-get update && \
+    apt-get install -q -y --no-install-recommends gdb sudo && \
+    rm -rf /var/lib/apt/lists/*
+
+# Generate compile commands for IDEs, and create a non-root user that owns the
+# workspace
+ARG USER_HOME
+RUN catkin config --append-args --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && \
+    useradd --home-dir "$USER_HOME" --shell /bin/bash ci && \
+    echo "ci ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/ci && \
+    chown -R ci:ci "$USER_HOME"
+# hadolint ignore=DL3066
+USER ci

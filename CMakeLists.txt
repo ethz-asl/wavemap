@@ -5,8 +5,8 @@ project(wavemap_ide)
 #       make it easy to load and edit all packages simultaneously in IDEs.
 
 # NOTE: When working with ROS, make sure to open your IDE from a terminal in
-#       which your ROS workspace has been sourced. For example, for ROS1 and
-#       clion, run: ``source ~/catkin_ws/devel/setup.bash && clion``.
+#       which your ROS workspace has been sourced. For example, for ROS1,
+#       run: ``source ~/catkin_ws/devel/setup.bash && code``.
 
 if ("$ENV{ROS_VERSION}" STREQUAL "1")
   # Load as a ROS1 project
