@@ -16,11 +16,6 @@ using namespace wavemap;  // NOLINT
 int main(int argc, char** argv) {
   ros::init(argc, argv, "wavemap_rosbag_processor");
 
-  google::InitGoogleLogging(argv[0]);
-  google::InstallFailureSignalHandler();
-  FLAGS_alsologtostderr = true;
-  FLAGS_colorlogtostderr = true;
-
   // Setup the wavemap server node
   ros::NodeHandle nh;
   ros::NodeHandle nh_private("~");

@@ -44,6 +44,7 @@ target_sources(test_wavemap_core PRIVATE
     utils/query/test_query_accelerator.cc
     utils/sdf/test_sdf_generators.cc
     utils/time/test_stopwatch.cc
+    utils/test_logging.cc
     utils/test_thread_pool.cc)
 
 set_wavemap_target_properties(test_wavemap_core)

@@ -9,7 +9,7 @@ ARG WAVEMAP_VERSION
 RUN apt-get update && \
     apt-get install -q -y --no-install-recommends \
     cmake build-essential git ca-certificates \
-    libeigen3-dev libgoogle-glog-dev && \
+    libeigen3-dev && \
     rm -rf /var/lib/apt/lists/*
 
 RUN git clone --branch ${WAVEMAP_VERSION} https://github.com/ethz-asl/wavemap.git

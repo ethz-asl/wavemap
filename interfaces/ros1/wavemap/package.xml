@@ -12,7 +12,6 @@
 
   <buildtool_depend>catkin</buildtool_depend>
 
-  <depend>libgoogle-glog-dev</depend>
   <depend>eigen</depend>
 
   <test_depend>gtest</test_depend>
