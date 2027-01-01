@@ -6,4 +6,3 @@ disable = [
 
 [per-file-ignores]
 ".github/pull_request_template.md" = ["MD025"] # Becomes the commit message
-"CLAUDE.md" = ["MD041"] # Only imports AGENTS.md
