@@ -72,9 +72,11 @@ bool is_param(A value, B threshold, bool verbose, const std::string& value_name,
   if (is_param<ComparisonOp, A, B>(value, threshold)) {
     return true;
   } else {
-    LOG_IF(WARNING, verbose)
-        << "Param \"" << value_name << "\" is not" << comparison_op_string
-        << print::param_value(threshold);
+    if (verbose) {
+      WAVEMAP_LOG(Warning) << "Param \"" << value_name << "\" is not"
+                           << comparison_op_string
+                           << print::param_value(threshold);
+    }
     return false;
   }
 }

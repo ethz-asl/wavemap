@@ -1,9 +1,9 @@
 #include <filesystem>
 
-#include <glog/logging.h>
 #include <wavemap/core/common.h>
 #include <wavemap/core/map/hashed_wavelet_octree.h>
 #include <wavemap/core/map/map_base.h>
+#include <wavemap/core/utils/logging.h>
 #include <wavemap/core/utils/sdf/quasi_euclidean_sdf_generator.h>
 #include <wavemap/io/file_conversions.h>
 
@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
 
   // Read params
   if (argc != 2) {
-    LOG(ERROR)
+    WAVEMAP_LOG(Error)
         << "Please supply a path to an occupancy map as the first argument.";
     return EXIT_FAILURE;
   }
@@ -32,14 +32,14 @@ int main(int argc, char** argv) {
   const auto hashed_map =
       std::dynamic_pointer_cast<HashedWaveletOctree>(occupancy_map);
   if (!hashed_map) {
-    LOG(ERROR)
+    WAVEMAP_LOG(Error)
         << "Only hashed wavelet octree occupancy maps are currently supported.";
   }
 
   // Generate the ESDF
   const std::filesystem::path esdf_file_path =
       std::filesystem::path(map_file_path).replace_extension(".sdf.wvmp");
-  LOG(INFO) << "Generating ESDF";
+  WAVEMAP_LOG(Info) << "Generating ESDF";
   constexpr FloatingPoint kOccupancyThreshold = 0.01f;
   constexpr FloatingPoint kMaxDistance = 10.f;
   const QuasiEuclideanSDFGenerator sdf_generator{kMaxDistance,
@@ -47,9 +47,9 @@ int main(int argc, char** argv) {
   const auto esdf = sdf_generator.generate(*hashed_map);
 
   // Save the ESDF
-  LOG(INFO) << "Saving ESDF to path: " << esdf_file_path;
+  WAVEMAP_LOG(Info) << "Saving ESDF to path: " << esdf_file_path;
   if (!io::mapToFile(esdf, esdf_file_path)) {
-    LOG(ERROR) << "Could not save ESDF";
+    WAVEMAP_LOG(Error) << "Could not save ESDF";
     return EXIT_FAILURE;
   }
 }

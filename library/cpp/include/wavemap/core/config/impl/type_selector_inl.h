@@ -19,23 +19,24 @@ inline std::optional<std::string> param::getTypeStr(
   if (params.holds<param::Map>()) {
     const auto type_param = params.getChild(param::kTypeSelectorKey);
     if (!type_param) {
-      LOG(WARNING) << "Nested type name (\"" << param::kTypeSelectorKey
-                   << "\") is not set.";
+      WAVEMAP_LOG(Warning) << "Nested type name (\"" << param::kTypeSelectorKey
+                           << "\") is not set.";
       return std::nullopt;
     }
 
     if (!type_param->holds<std::string>()) {
-      LOG(WARNING) << "Nested type name (\"" << param::kTypeSelectorKey
-                   << "\") is not a string.";
+      WAVEMAP_LOG(Warning) << "Nested type name (\"" << param::kTypeSelectorKey
+                           << "\") is not a string.";
       return std::nullopt;
     }
 
     return type_param->as<std::string>().value();
   }
 
-  LOG(WARNING) << "Type names can only be read from params of type string, "
-                  "or from param maps (dictionary) with a subkey named \""
-               << param::kTypeSelectorKey << "\".";
+  WAVEMAP_LOG(Warning)
+      << "Type names can only be read from params of type string, "
+         "or from param maps (dictionary) with a subkey named \""
+      << param::kTypeSelectorKey << "\".";
   return std::nullopt;
 }
 
@@ -105,7 +106,7 @@ std::optional<DerivedTypeSelectorT> TypeSelector<DerivedTypeSelectorT>::from(
     const std::string& type_name) {
   DerivedTypeSelectorT type_id(type_name);
   if (!type_id.isValid()) {
-    LOG(WARNING)
+    WAVEMAP_LOG(Warning)
         << "Value of type name param \"" << param::kTypeSelectorKey << "\": \""
         << type_name
         << "\" does not match a known type name. Supported type names are ["
@@ -139,9 +140,9 @@ std::optional<DerivedTypeSelectorT> TypeSelector<DerivedTypeSelectorT>::from(
     return from(subconfig_params.value());
   }
 
-  LOG(WARNING) << "Tried to load type name from subconfig named "
-               << subconfig_name
-               << ", but no such subconfig was found. Ignoring request.";
+  WAVEMAP_LOG(Warning)
+      << "Tried to load type name from subconfig named " << subconfig_name
+      << ", but no such subconfig was found. Ignoring request.";
   return std::nullopt;
 }
 }  // namespace wavemap

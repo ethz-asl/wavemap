@@ -17,13 +17,13 @@ std::optional<StringList> StringList::from(const param::Value& param) {
           element_string) {
         string_list.emplace_back(element_string.value());
       } else {
-        LOG(WARNING) << "Skipping element at index " << idx
-                     << ". Could not be parsed as string.";
+        WAVEMAP_LOG(Warning) << "Skipping element at index " << idx
+                             << ". Could not be parsed as string.";
       }
       ++idx;
     }
   } else {
-    LOG(ERROR) << "Param should be a string or list of strings.";
+    WAVEMAP_LOG(Error) << "Param should be a string or list of strings.";
     return std::nullopt;
   }
 

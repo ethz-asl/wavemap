@@ -27,10 +27,9 @@
 
 #include <limits>
 
-#include <glog/logging.h>
-
 #include "wavemap/3rd_party/minkindr/angle-axis.h"
 #include "wavemap/3rd_party/minkindr/rotation-quaternion.h"
+#include "wavemap/core/utils/logging.h"
 
 namespace kindr::minimal {
 template <typename Scalar>

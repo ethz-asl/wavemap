@@ -7,7 +7,6 @@
 #include <string>
 #include <vector>
 
-#include <glog/logging.h>
 #include <ros/ros.h>
 #include <wavemap/core/common.h>
 #include <wavemap/core/config/config_base.h>

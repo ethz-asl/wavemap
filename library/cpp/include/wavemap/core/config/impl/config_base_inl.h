@@ -76,10 +76,11 @@ void loadParam(const param::Name& param_name, const param::Value& param_value,
     }
   }
 
-  LOG(WARNING) << "Type of param " << param_name
-               << " does not match the type of its corresponding config value. "
-                  "Keeping default value \""
-               << config_value << "\".";
+  WAVEMAP_LOG(Warning)
+      << "Type of param " << param_name
+      << " does not match the type of its corresponding config value. "
+         "Keeping default value \""
+      << config_value << "\".";
 }
 
 // Loader for types that define a "from" method, such as configs derived from
@@ -98,12 +99,12 @@ void loadParam(const param::Name& param_name, const param::Value& param_value,
     // Report the error, and print the fallback (default) value that will be
     // used instead if possible
     if constexpr (meta::has_to_str_member_fn_v<ConfigValueT>) {
-      LOG(WARNING) << "Param " << param_name
-                   << " could not be loaded. Keeping default value: "
-                   << config_value.toStr() << ".";
+      WAVEMAP_LOG(Warning) << "Param " << param_name
+                           << " could not be loaded. Keeping default value: "
+                           << config_value.toStr() << ".";
     } else {
-      LOG(WARNING) << "Param " << param_name
-                   << " could not be loaded. Keeping default value.";
+      WAVEMAP_LOG(Warning) << "Param " << param_name
+                           << " could not be loaded. Keeping default value.";
     }
   }
 }
@@ -116,8 +117,9 @@ ConfigBase<ConfigDerivedT, num_members, CustomMemberTypes...>::from(
     const param::Value& params) {
   const auto param_map = params.as<param::Map>();
   if (!param_map) {
-    LOG(WARNING) << "Tried to load config from a param that is not of type Map "
-                    "(dictionary). Will be ignored.";
+    WAVEMAP_LOG(Warning)
+        << "Tried to load config from a param that is not of type Map "
+           "(dictionary). Will be ignored.";
     return std::nullopt;
   }
 
@@ -156,7 +158,7 @@ ConfigBase<ConfigDerivedT, num_members, CustomMemberTypes...>::from(
     }
 
     // Issue a warning for unrecognized param names
-    LOG(WARNING) << "Ignoring unknown param with name " << param_name;
+    WAVEMAP_LOG(Warning) << "Ignoring unknown param with name " << param_name;
   }
 
   return config;
@@ -172,8 +174,9 @@ ConfigBase<ConfigDerivedT, num_members, CustomMemberTypes...>::from(
     return from(subconfig_params.value());
   }
 
-  LOG(WARNING) << "Tried to load subconfig named " << subconfig_name
-               << ", but params contained no such key. Ignoring request.";
+  WAVEMAP_LOG(Warning)
+      << "Tried to load subconfig named " << subconfig_name
+      << ", but params contained no such key. Ignoring request.";
   return std::nullopt;
 }
 }  // namespace wavemap

@@ -27,10 +27,9 @@
 
 #include <limits>
 
-#include <glog/logging.h>
-
 #include "wavemap/3rd_party/minkindr/angle-axis.h"
 #include "wavemap/3rd_party/minkindr/rotation-quaternion.h"
+#include "wavemap/core/utils/logging.h"
 
 namespace kindr::minimal {
 template <typename Scalar>
@@ -549,15 +548,11 @@ template <typename Scalar>
 bool RotationQuaternionTemplate<Scalar>::isValidRotationMatrix(
     const RotationMatrix& matrix, const Scalar threshold) {
   if (std::fabs(matrix.determinant() - static_cast<Scalar>(1.0)) > threshold) {
-    VLOG(200) << matrix.determinant();
-    VLOG(200) << matrix.determinant() - static_cast<Scalar>(1.0);
     return false;
   }
   if ((matrix * matrix.transpose() - RotationMatrix::Identity())
           .cwiseAbs()
           .maxCoeff() > threshold) {
-    VLOG(200) << matrix * matrix.transpose();
-    VLOG(200) << matrix * matrix.transpose() - RotationMatrix::Identity();
     return false;
   }
   return true;

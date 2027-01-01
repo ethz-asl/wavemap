@@ -22,8 +22,9 @@ bool VolumetricOctreeConfig::isValid(bool verbose) const {
 }
 
 void VolumetricOctree::threshold() {
-  LOG(WARNING) << "Pure thresholding is not implemented for VolumetricOctrees. "
-                  "Will prune instead.";
+  WAVEMAP_LOG(Warning)
+      << "Pure thresholding is not implemented for VolumetricOctrees. "
+         "Will prune instead.";
   prune();
 }
 

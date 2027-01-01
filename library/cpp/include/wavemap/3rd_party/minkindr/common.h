@@ -26,7 +26,8 @@
 #define WAVEMAP_3RD_PARTY_MINKINDR_COMMON_H_
 
 #include <Eigen/Core>
-#include <glog/logging.h>
+
+#include "wavemap/core/utils/logging.h"
 
 namespace kindr::minimal {
 inline void skewMatrix(const Eigen::Vector3d& v, Eigen::Matrix3d* skew) {

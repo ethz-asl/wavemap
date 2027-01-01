@@ -16,12 +16,13 @@ std::unique_ptr<MapBase> MapFactory::create(
   }
 
   if (default_map_type.has_value()) {
-    LOG(WARNING) << "Default type \"" << default_map_type.value().toStr()
-                 << "\" will be created instead.";
+    WAVEMAP_LOG(Warning) << "Default type \""
+                         << default_map_type.value().toStr()
+                         << "\" will be created instead.";
     return create(default_map_type.value(), params);
   }
 
-  LOG(ERROR) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
   return nullptr;
 }
 
@@ -32,8 +33,9 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
       if (const auto config = MapBaseConfig::from(params); config) {
         return std::make_unique<HashedBlocks>(config.value());
       } else {
-        LOG(ERROR) << "Hashed blocks volumetric data structure config could "
-                      "not be loaded.";
+        WAVEMAP_LOG(Error)
+            << "Hashed blocks volumetric data structure config could "
+               "not be loaded.";
         return nullptr;
       }
     }
@@ -41,7 +43,7 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
       if (const auto config = VolumetricOctreeConfig::from(params); config) {
         return std::make_unique<VolumetricOctree>(config.value());
       } else {
-        LOG(ERROR)
+        WAVEMAP_LOG(Error)
             << "Octree volumetric data structure config could not be loaded.";
         return nullptr;
       }
@@ -50,8 +52,9 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
       if (const auto config = WaveletOctreeConfig::from(params); config) {
         return std::make_unique<WaveletOctree>(config.value());
       } else {
-        LOG(ERROR) << "Wavelet octree volumetric data structure config could "
-                      "not be loaded.";
+        WAVEMAP_LOG(Error)
+            << "Wavelet octree volumetric data structure config could "
+               "not be loaded.";
         return nullptr;
       }
     }
@@ -59,8 +62,9 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
       if (const auto config = HashedWaveletOctreeConfig::from(params); config) {
         return std::make_unique<HashedWaveletOctree>(config.value());
       } else {
-        LOG(ERROR) << "Hashed wavelet octree volumetric data structure config "
-                      "could not be loaded.";
+        WAVEMAP_LOG(Error)
+            << "Hashed wavelet octree volumetric data structure config "
+               "could not be loaded.";
         return nullptr;
       }
     }
@@ -69,14 +73,16 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
           config) {
         return std::make_unique<HashedChunkedWaveletOctree>(config.value());
       } else {
-        LOG(ERROR) << "Hashed chunked wavelet octree volumetric data structure "
-                      "config could not be loaded.";
+        WAVEMAP_LOG(Error)
+            << "Hashed chunked wavelet octree volumetric data structure "
+               "config could not be loaded.";
         return nullptr;
       }
     }
     default:
-      LOG(ERROR) << "Attempted to create data structure with unknown type ID: "
-                 << map_type.toTypeId() << ". Returning nullptr.";
+      WAVEMAP_LOG(Error)
+          << "Attempted to create data structure with unknown type ID: "
+          << map_type.toTypeId() << ". Returning nullptr.";
       return nullptr;
   }
 }

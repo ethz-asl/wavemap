@@ -7,8 +7,8 @@ namespace convert {
 param::Map toParamMap(const nb::handle& py_value) {  // NOLINT
   nb::dict py_dict;
   if (!nb::try_cast(py_value, py_dict)) {
-    LOG(WARNING) << "Expected python dict, but got "
-                 << nb::repr(py_value).c_str() << ".";
+    WAVEMAP_LOG(Warning) << "Expected python dict, but got "
+                         << nb::repr(py_value).c_str() << ".";
     return {};
   }
 
@@ -18,10 +18,11 @@ param::Map toParamMap(const nb::handle& py_value) {  // NOLINT
     if (nb::try_cast(py_key, py_key_str)) {
       param_map.emplace(py_key_str.c_str(), toParamValue(py_dict_value));
     } else {
-      LOG(WARNING) << "Ignoring dict entry. Key not convertible to string for "
-                      "element with key "
-                   << nb::repr(py_key).c_str() << " and value "
-                   << nb::repr(py_dict_value).c_str() << ".";
+      WAVEMAP_LOG(Warning)
+          << "Ignoring dict entry. Key not convertible to string for "
+             "element with key "
+          << nb::repr(py_key).c_str() << " and value "
+          << nb::repr(py_dict_value).c_str() << ".";
     }
   }
   return param_map;
@@ -30,8 +31,8 @@ param::Map toParamMap(const nb::handle& py_value) {  // NOLINT
 param::Array toParamArray(const nb::handle& py_value) {  // NOLINT
   nb::list py_list;
   if (!nb::try_cast(py_value, py_list)) {
-    LOG(WARNING) << "Expected python list, but got "
-                 << nb::repr(py_value).c_str() << ".";
+    WAVEMAP_LOG(Warning) << "Expected python list, but got "
+                         << nb::repr(py_value).c_str() << ".";
     return {};
   }
 
@@ -64,8 +65,9 @@ param::Value toParamValue(const nb::handle& py_value) {  // NOLINT
   }
 
   // On error, return an empty array
-  LOG(ERROR) << "Encountered unsupported type while parsing python param "
-             << nb::repr(py_value).c_str() << ".";
+  WAVEMAP_LOG(Error)
+      << "Encountered unsupported type while parsing python param "
+      << nb::repr(py_value).c_str() << ".";
   return param::Value{param::Array{}};
 }
 }  // namespace convert

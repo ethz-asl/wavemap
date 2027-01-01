@@ -19,15 +19,16 @@
 namespace wavemap {
 void ResourceMonitor::start() {
   if (running_) {
-    LOG(WARNING) << "Tried to start timer that was already running.";
+    WAVEMAP_LOG(Warning) << "Tried to start timer that was already running.";
     return;
   }
 
 #ifdef HAS_CLOCK_GETTIME
   clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &episode_start_cpu_time_);
 #else
-  LOG(WARNING) << "Measuring CPU time has not yet been implemented for the "
-                  "current platform.";
+  WAVEMAP_LOG(Warning)
+      << "Measuring CPU time has not yet been implemented for the "
+         "current platform.";
 #endif
   episode_start_wall_time_ = Time::now();
   running_ = true;
@@ -35,7 +36,7 @@ void ResourceMonitor::start() {
 
 void ResourceMonitor::stop() {
   if (!running_) {
-    LOG(WARNING) << "Tried to stop timer that was not running.";
+    WAVEMAP_LOG(Warning) << "Tried to stop timer that was not running.";
     return;
   }
 
@@ -43,8 +44,9 @@ void ResourceMonitor::stop() {
 #ifdef HAS_CLOCK_GETTIME
   clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &episode_stop_cpu_time);
 #else
-  LOG(WARNING) << "Measuring CPU time has not yet been implemented for the "
-                  "current platform.";
+  WAVEMAP_LOG(Warning)
+      << "Measuring CPU time has not yet been implemented for the "
+         "current platform.";
 #endif
   const Timestamp episode_stop_wall_time = Time::now();
   running_ = false;
@@ -66,8 +68,9 @@ std::optional<size_t> ResourceMonitor::getCurrentRamUsageInKB() {
     }
   }
   if (file.eof()) {
-    LOG(ERROR) << "Failed to read RAM usage. Could not find VmRSS entry in "
-                  "\"/proc/self/status\".";
+    WAVEMAP_LOG(Error)
+        << "Failed to read RAM usage. Could not find VmRSS entry in "
+           "\"/proc/self/status\".";
     return std::nullopt;
   }
 
@@ -75,15 +78,16 @@ std::optional<size_t> ResourceMonitor::getCurrentRamUsageInKB() {
   size_t ram_usage;
   std::string unit;
   if (std::istringstream iss(line); !(iss >> quantity >> ram_usage >> unit)) {
-    LOG(ERROR) << "Failed to read RAM usage. Could not parse VmRSS line "
-                  "in \"/proc/self/status\".";
+    WAVEMAP_LOG(Error)
+        << "Failed to read RAM usage. Could not parse VmRSS line "
+           "in \"/proc/self/status\".";
     return std::nullopt;
   }
 
   if (unit != "kB") {
-    LOG(ERROR) << "Failed to read RAM usage. Expected VmRSS entry in "
-                  "\"/proc/self/status\" to be specified in kB, got "
-               << unit << ".";
+    WAVEMAP_LOG(Error) << "Failed to read RAM usage. Expected VmRSS entry in "
+                          "\"/proc/self/status\" to be specified in kB, got "
+                       << unit << ".";
     return std::nullopt;
   }
 

@@ -145,12 +145,13 @@ MapOperationBase* RosServer::addOperation(const param::Value& operation_params,
     return pipeline_->addOperation(std::move(operation));
   }
 
-  LOG(WARNING) << "Value of type name param \"" << param::kTypeSelectorKey
-               << "\": \"" << type_name.value()
-               << "\" does not match a known operation type name. Supported "
-                  "type names are ["
-               << print::sequence(MapRosOperationType::names) << ", "
-               << print::sequence(MapOperationType::names) << "].";
+  WAVEMAP_LOG(Warning)
+      << "Value of type name param \"" << param::kTypeSelectorKey << "\": \""
+      << type_name.value()
+      << "\" does not match a known operation type name. Supported "
+         "type names are ["
+      << print::sequence(MapRosOperationType::names) << ", "
+      << print::sequence(MapOperationType::names) << "].";
   return nullptr;
 }
 

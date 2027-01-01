@@ -26,8 +26,8 @@ bool mapToStream(const MapBase& map, std::ostream& ostream) {
     return io::mapToStream(*hashed_chunked_wavelet_octree, ostream);
   }
 
-  LOG(WARNING) << "Could not serialize requested map to stream. "
-                  "Map type not yet supported.";
+  WAVEMAP_LOG(Warning) << "Could not serialize requested map to stream. "
+                          "Map type not yet supported.";
   return false;
 }
 
@@ -66,8 +66,9 @@ bool streamToMap(std::istream& istream, MapBase::Ptr& map) {
       return true;
     }
     default:
-      LOG(WARNING) << "Could not deserialize map stream to a wavemap map. "
-                      "Unsupported map type.";
+      WAVEMAP_LOG(Warning)
+          << "Could not deserialize map stream to a wavemap map. "
+             "Unsupported map type.";
       map = nullptr;
       return false;
   }

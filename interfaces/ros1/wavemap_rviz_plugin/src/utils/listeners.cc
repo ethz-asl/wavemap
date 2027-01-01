@@ -3,7 +3,7 @@
 #include <memory>
 #include <utility>
 
-#include <glog/logging.h>
+#include <wavemap/core/utils/logging.h>
 
 namespace wavemap::rviz_plugin {
 ViewportCameraChangedListener::ViewportCameraChangedListener(
