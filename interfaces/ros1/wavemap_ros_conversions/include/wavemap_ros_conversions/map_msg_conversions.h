@@ -20,13 +20,19 @@
 namespace wavemap::convert {
 bool mapToRosMsg(const MapBase& map, const std::string& frame_id,
                  const ros::Time& stamp, wavemap_msgs::Map& msg);
+/**
+ * Update a map based on a message. The map is replaced by a new one if it
+ * doesn't exist yet or if its type or settings don't match the message.
+ * @return False if the message is invalid. Malformed blocks are dropped from
+ *         the map, while the message's remaining blocks are still loaded.
+ */
 bool rosMsgToMap(const wavemap_msgs::Map& msg, MapBase::Ptr& map);
 
 void mapToRosMsg(const HashedBlocks& map, wavemap_msgs::HashedBlocks& msg);
-void rosMsgToMap(const wavemap_msgs::HashedBlocks& msg, HashedBlocks::Ptr& map);
+bool rosMsgToMap(const wavemap_msgs::HashedBlocks& msg, HashedBlocks::Ptr& map);
 
 void mapToRosMsg(const WaveletOctree& map, wavemap_msgs::WaveletOctree& msg);
-void rosMsgToMap(const wavemap_msgs::WaveletOctree& msg,
+bool rosMsgToMap(const wavemap_msgs::WaveletOctree& msg,
                  WaveletOctree::Ptr& map);
 
 void mapToRosMsg(const HashedWaveletOctree& map,
@@ -38,7 +44,7 @@ void blockToRosMsg(const HashedWaveletOctree::BlockIndex& block_index,
                    const HashedWaveletOctree::Block& block,
                    FloatingPoint min_log_odds, FloatingPoint max_log_odds,
                    wavemap_msgs::HashedWaveletOctreeBlock& msg);
-void rosMsgToMap(const wavemap_msgs::HashedWaveletOctree& msg,
+bool rosMsgToMap(const wavemap_msgs::HashedWaveletOctree& msg,
                  HashedWaveletOctree::Ptr& map);
 
 void mapToRosMsg(const HashedChunkedWaveletOctree& map,

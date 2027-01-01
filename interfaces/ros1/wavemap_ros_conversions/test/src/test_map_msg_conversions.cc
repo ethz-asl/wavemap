@@ -1,3 +1,4 @@
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -165,5 +166,132 @@ TYPED_TEST(MapMsgConversionsTest, InsertionAndLeafVisitor) {
       });
     }
   }
+}
+
+TYPED_TEST(MapMsgConversionsTest, RejectInvalidMapSettings) {
+  const TypeParam map(
+      ConfigGenerator::getRandomConfig<typename TypeParam::Config>());
+  wavemap_msgs::Map map_msg;
+  ASSERT_TRUE(convert::mapToRosMsg(map, TestFixture::frame_id,
+                                   TestFixture::stamp, map_msg));
+  for (auto& msg : map_msg.hashed_blocks) {
+    msg.min_cell_width = -1.f;
+  }
+  for (auto& msg : map_msg.wavelet_octree) {
+    msg.min_cell_width = -1.f;
+  }
+  for (auto& msg : map_msg.hashed_wavelet_octree) {
+    msg.min_cell_width = -1.f;
+  }
+
+  MapBase::Ptr map_round_trip;
+  EXPECT_FALSE(convert::rosMsgToMap(map_msg, map_round_trip));
+  EXPECT_FALSE(map_round_trip);
+}
+
+class MalformedMapMsgTest : public ::testing::Test {
+ protected:
+  const Index3D kMalformedBlockCell{0, 0, 0};
+  const Index3D kValidBlockCell{-1, -1, -1};
+
+  // Create a map message with two blocks, one of which will be malformed
+  template <typename MapT>
+  static wavemap_msgs::Map createMapMsg(const Index3D& first_cell,
+                                        const Index3D& second_cell) {
+    MapT map(typename MapT::Config{});
+    map.addToCellValue(first_cell, 1.f);
+    map.addToCellValue(second_cell, 1.f);
+    wavemap_msgs::Map map_msg;
+    EXPECT_TRUE(convert::mapToRosMsg(map, "odom", ros::Time{1.0}, map_msg));
+    return map_msg;
+  }
+
+  // Check that only the malformed block is dropped, including its old contents
+  template <typename MapT>
+  void expectOnlyMalformedBlockDropped(const wavemap_msgs::Map& map_msg) {
+    auto map = std::make_shared<MapT>(typename MapT::Config{});
+    map->addToCellValue(kMalformedBlockCell, 1.f);
+    MapBase::Ptr map_base = map;
+    EXPECT_FALSE(convert::rosMsgToMap(map_msg, map_base));
+    ASSERT_TRUE(map_base);
+    EXPECT_NEAR(map_base->getCellValue(kMalformedBlockCell), 0.f, 1e-3f);
+    EXPECT_NEAR(map_base->getCellValue(kValidBlockCell), 1.f, 1e-3f);
+  }
+};
+
+TEST_F(MalformedMapMsgTest, HashedBlockWithWrongNumberOfValues) {
+  const auto map_msg =
+      createMapMsg<HashedBlocks>(kMalformedBlockCell, kValidBlockCell);
+  for (const int size_change : {-1, 1}) {
+    auto malformed_map_msg = map_msg;
+    auto& blocks = malformed_map_msg.hashed_blocks.front().blocks;
+    ASSERT_EQ(blocks.size(), 2u);
+    for (auto& block : blocks) {
+      if (block.block_offset[0] == 0) {
+        block.values.resize(block.values.size() + size_change, 1.f);
+      }
+    }
+    expectOnlyMalformedBlockDropped<HashedBlocks>(malformed_map_msg);
+  }
+}
+
+TEST_F(MalformedMapMsgTest, HashedWaveletOctreeBlockWithMalformedNodes) {
+  const auto map_msg =
+      createMapMsg<HashedWaveletOctree>(kMalformedBlockCell, kValidBlockCell);
+  using Nodes = std::vector<wavemap_msgs::WaveletOctreeNode>;
+  const std::vector<std::function<void(Nodes&)>> corruptions{
+      [](Nodes& nodes) { nodes.clear(); },
+      [](Nodes& nodes) { nodes.pop_back(); },
+      [](Nodes& nodes) { nodes.emplace_back(); },
+      [](Nodes& nodes) {
+        // Add a child below the smallest cells of the map
+        nodes.back().allocated_children_bitset = 1;
+        nodes.emplace_back();
+      }};
+  for (const auto& corrupt : corruptions) {
+    auto malformed_map_msg = map_msg;
+    auto& blocks = malformed_map_msg.hashed_wavelet_octree.front().blocks;
+    ASSERT_EQ(blocks.size(), 2u);
+    for (auto& block : blocks) {
+      if (block.root_node_offset.x == 0) {
+        corrupt(block.nodes);
+      }
+    }
+    expectOnlyMalformedBlockDropped<HashedWaveletOctree>(malformed_map_msg);
+  }
+}
+
+TEST_F(MalformedMapMsgTest, KeepExistingMapIfWaveletOctreeIsMalformed) {
+  auto map_msg =
+      createMapMsg<WaveletOctree>(kMalformedBlockCell, kValidBlockCell);
+  map_msg.wavelet_octree.front().nodes.pop_back();
+
+  const MapBase::Ptr original_map =
+      std::make_shared<WaveletOctree>(WaveletOctreeConfig{});
+  MapBase::Ptr map = original_map;
+  EXPECT_FALSE(convert::rosMsgToMap(map_msg, map));
+  EXPECT_EQ(map, original_map);
+}
+
+TYPED_TEST(MapMsgConversionsTest, RemoveCellsThatAreNoLongerInTheMap) {
+  const typename TypeParam::Config config{};
+  const Index3D old_cell{0, 0, 0};
+  const Index3D new_cell{100, 100, 100};
+  TypeParam old_map(config);
+  old_map.addToCellValue(old_cell, 1.f);
+  TypeParam new_map(config);
+  new_map.addToCellValue(new_cell, 1.f);
+
+  // Receive both maps, one after the other
+  MapBase::Ptr received_map;
+  for (const auto* map : {&old_map, &new_map}) {
+    wavemap_msgs::Map map_msg;
+    ASSERT_TRUE(convert::mapToRosMsg(*map, TestFixture::frame_id,
+                                     TestFixture::stamp, map_msg));
+    ASSERT_TRUE(convert::rosMsgToMap(map_msg, received_map));
+  }
+
+  EXPECT_NEAR(received_map->getCellValue(old_cell), 0.f, 1e-3f);
+  EXPECT_NEAR(received_map->getCellValue(new_cell), 1.f, 1e-3f);
 }
 }  // namespace wavemap
