@@ -33,7 +33,7 @@
           "$ref": "#/$defs/circular_projector"
         },
         "azimuth": {
-          "description": "Properties of the projection model along the azimuth axis.",
+          "description": "Properties of the projection model along the azimuth axis. If it covers 360 degrees, set num_cells to a power of two. Other values are only supported by the fixed_resolution_integrator.",
           "$ref": "#/$defs/circular_projector"
         }
       }
@@ -50,7 +50,7 @@
           "$ref": "#/$defs/circular_projector"
         },
         "azimuth": {
-          "description": "Properties of the projection model along the azimuth axis.",
+          "description": "Properties of the projection model along the azimuth axis. If it covers 360 degrees, set num_cells to a power of two. Other values are only supported by the fixed_resolution_integrator.",
           "$ref": "#/$defs/circular_projector"
         },
         "lidar_origin_to_beam_origin": {

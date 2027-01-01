@@ -15,6 +15,7 @@ target_sources(test_wavemap_core PRIVATE
     integrator/projection_model/test_image_projectors.cc
     integrator/projection_model/test_spherical_projector.cc
     integrator/test_hierarchical_range_image.cc
+    integrator/test_integrator_factory.cc
     integrator/test_measurement_models.cc
     integrator/test_pointcloud_integrators.cc
     integrator/test_range_image_intersector.cc

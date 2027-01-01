@@ -12,6 +12,7 @@
 #include "wavemap/core/integrator/projective/coarse_to_fine/wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/fixed_resolution/fixed_resolution_integrator.h"
 #include "wavemap/core/integrator/ray_tracing/ray_tracing_integrator.h"
+#include "wavemap/core/utils/math/int_math.h"
 
 namespace wavemap {
 std::unique_ptr<IntegratorBase> IntegratorFactory::create(
@@ -64,6 +65,21 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
       ProjectorFactory::create(params);
   if (!projection_model) {
     LOG(ERROR) << "Projection model could not be created.";
+    return nullptr;
+  }
+
+  // Check that the integrator supports the range image's width
+  // NOTE: All projective integrators except for the fixed resolution one use
+  //       HierarchicalRangeBounds, which can only wrap around at 360 degrees
+  //       if the number of columns is a power of two.
+  if (integrator_type != IntegratorType::kFixedResolutionIntegrator &&
+      projection_model->sensorAxisIsPeriodic().y() &&
+      !int_math::is_power_of_two(projection_model->getNumColumns())) {
+    LOG(ERROR) << "For projection models that cover 360 degrees, integrators "
+                  "of type "
+               << integrator_type.toStr()
+               << " require azimuth/num_cells to be a power of two. Got "
+               << projection_model->getNumColumns() << ". Returning nullptr.";
     return nullptr;
   }
 
