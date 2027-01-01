@@ -23,8 +23,13 @@ class MapOperationBase {
 
   virtual void run(bool force_run) = 0;
 
+  //! Switch to a different map
+  void setMap(MapBase::Ptr occupancy_map) {
+    occupancy_map_ = std::move(CHECK_NOTNULL(occupancy_map));
+  }
+
  protected:
-  const MapBase::Ptr occupancy_map_;
+  MapBase::Ptr occupancy_map_;
 };
 }  // namespace wavemap
 
