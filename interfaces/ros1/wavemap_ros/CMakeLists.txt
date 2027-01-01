@@ -80,6 +80,7 @@ if (CATKIN_ENABLE_TESTING)
   find_package(rostest REQUIRED)
   add_rostest_gtest(
     test_${PROJECT_NAME} test/test_${PROJECT_NAME}.test test/src/test_main.cc
+    test/src/test_pointcloud_topic_input.cc
     test/src/test_pointcloud_undistorter.cc)
   set_wavemap_target_properties(test_${PROJECT_NAME})
   target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME})
