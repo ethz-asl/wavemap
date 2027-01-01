@@ -6,9 +6,9 @@ set -o pipefail
 pushd "$(dirname "$0")/../../docs" >> /dev/null || exit 1
 
 # Build the docs
-rm -rf _doxygen_cpp _doxygen_ros1 cpp_api _build
+rm -rf _doxygen_cpp _doxygen_ros2 cpp_api _build
 doxygen Doxyfile_cpp
-doxygen Doxyfile_ros1
+doxygen Doxyfile_ros2
 sphinx-build -b html . _build/html
 
 # Open in browser

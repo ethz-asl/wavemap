@@ -11,7 +11,7 @@ author = 'Victor Reijgwart'
 copyright = 'Victor Reijgwart, ASL ETHZ.'  # pylint: disable=redefined-builtin
 
 # The full version, including alpha/beta/rc tags
-release = lxml.etree.parse('../interfaces/ros1/wavemap/package.xml').find(
+release = lxml.etree.parse('../interfaces/ros2/wavemap/package.xml').find(
     'version').text
 # The short X.Y version
 version = release
@@ -97,7 +97,7 @@ texinfo_documents = [
 # Setup the breathe extension
 breathe_projects = {
     "wavemap_cpp": "./_doxygen_cpp/xml",
-    "wavemap_ros1": "./_doxygen_ros1/xml"
+    "wavemap_ros2": "./_doxygen_ros2/xml"
 }
 breathe_default_project = "wavemap_cpp"
 

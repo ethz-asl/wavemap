@@ -1,0 +1,7 @@
+# Same settings as for the C++ library, except for the following
+@INCLUDE               = Doxyfile_cpp
+PROJECT_NAME           = "wavemap_ros2"
+OUTPUT_DIRECTORY       = ./_doxygen_ros2
+INPUT                  = ../interfaces/ros2/wavemap_ros_conversions \
+                         ../interfaces/ros2/wavemap_ros
+EXCLUDE                =

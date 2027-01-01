@@ -5,9 +5,9 @@ Parameters
 
 Wavemap's configuration system is designed to be flexible and expressive. Let's start with an example to illustrate the overall structure:
 
-.. literalinclude:: ../../../interfaces/ros1/wavemap_ros/config/wavemap_ouster_os0.yaml
+.. literalinclude:: ../../../interfaces/ros2/wavemap_ros/config/wavemap_ouster_os0.yaml
     :language: YAML
-    :caption: :gh_file:`Example config to use wavemap with an Ouster OS0-128 in ROS1 LiDAR<interfaces/ros1/wavemap_ros/config/wavemap_ouster_os0.yaml>`
+    :caption: :gh_file:`Example config to use wavemap with an Ouster OS0-128 LiDAR in ROS2 <interfaces/ros2/wavemap_ros/config/wavemap_ouster_os0.yaml>`
 
 The framework's general settings, such as its `logging_level` (verbosity) and the coordinate frame in which the map is represented, are configured under ``general``.
 The data structure used to store the volumetric map is configured under ``map``.
@@ -24,7 +24,7 @@ The second is that **units** are specified explicitly. This eliminates misunders
 
     Wavemap's ROS server prints warnings for all unrecognized params at startup. This can be helpful for debugging and to quickly find typos in config param names.
 
-To get started quickly, we recommend skimming through these :gh_file:`example configs <interfaces/ros1/wavemap_ros/config>`.
+To get started quickly, we recommend skimming through the example configs for :gh_file:`ROS2 <interfaces/ros2/wavemap_ros/config>` and :gh_file:`ROS1 <interfaces/ros1/wavemap_ros/config>`.
 For reference, an overview of all available config options is provided below.
 
 .. toctree::
