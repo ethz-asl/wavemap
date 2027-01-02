@@ -3,15 +3,15 @@ Demos
 .. highlight:: bash
 .. rstcheck: ignore-roles=gh_file
 
-All of the demos currently use wavemap's ROS1 interface. In case they interest you but you do not use ROS1, we recommend trying them through a :ref:`temporary Docker container <installation-ros1-docker>`.
+The quick start works with wavemap's ROS2 and ROS1 interfaces. All other demos currently use the ROS1 interface. In case they interest you but you do not use ROS1, we recommend trying them through a :ref:`temporary Docker container <installation-ros1-docker>`.
 
 Quick start
 ***********
-To get an impression of the maps wavemap can generate, you can download the maps of our `RSS paper <https://www.roboticsproceedings.org/rss19/p065.pdf>`__ and directly view them in Rviz. To do so,
+To get an impression of the maps wavemap can generate, you can download the maps of our `RSS paper <https://www.roboticsproceedings.org/rss19/p065.pdf>`__ and directly view them in RViz. To do so,
 
 * Choose and download one of the maps provided `here <https://drive.google.com/drive/folders/1sTmDBUt97wwE220gVFwCq88JT5IOQlk5>`__
-* Open Rviz, for example by running :code:`roscore & rviz`
-* Load wavemap's rviz plugin by clicking: `Add` → `By display type` → `wavemap_rviz_plugin` → `WavemapMap`
+* Open RViz, by running :code:`rviz2` in ROS2 (:ref:`natively or in Docker <installation-ros2-docker>`) or :code:`roscore & rviz` in ROS1
+* Load wavemap's RViz plugin by clicking: `Add` → `By display type` → `wavemap_rviz_plugin` → `WavemapMap`
 * In the plugin settings, under `Source` select `File`
 * Load the map you just downloaded by clicking: `Loaded map` → `Choose file`
 * [Optional] Tweak the visualization options under `Render voxels` and `Render slice`
