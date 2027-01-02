@@ -58,7 +58,8 @@ struct ConfigBase {
     return *static_cast<const ConfigDerivedT*>(this);
   }
 
-  // Load config from param map
+  // Load config from param map. Returns an empty optional if the resulting
+  // config is invalid.
   static std::optional<ConfigDerivedT> from(const param::Value& params);
   static std::optional<ConfigDerivedT> from(const param::Value& params,
                                             const std::string& subconfig_name);

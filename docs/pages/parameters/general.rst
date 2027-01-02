@@ -46,10 +46,10 @@ Messages from wavemap's internal worker threads are always printed to `stderr`. 
 
 Note that other Python threads can run while a message is being logged. If you use the same ``Pipeline`` or map from multiple threads, protect it with a lock.
 
-ROS1 Interface
+ROS Interfaces
 **************
-When using wavemap's ROS1 server, the following ``general`` settings are available:
+When using wavemap's ROS server, the following ``general`` settings are available:
 
 .. doxygenstruct:: wavemap::RosServerConfig
-    :project: wavemap_ros1
+    :project: wavemap_ros2
     :members:

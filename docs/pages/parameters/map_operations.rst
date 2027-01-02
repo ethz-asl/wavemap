@@ -28,11 +28,13 @@ This operation frees up memory by pruning octree nodes that are no longer needed
     :project: wavemap_cpp
     :members:
 
-.. _configuration_map_operations_ros1:
+.. _configuration_map_operations_ros:
 
-ROS1 Interface
+ROS Interfaces
 **************
-In addition to the map operations provided by the C++ library, wavemap's ROS1 interface offers several ROS-specific operations.
+In addition to the map operations provided by the C++ library, wavemap's ROS interfaces offer several ROS-specific operations.
+
+Topic names that start with ``~/`` are resolved below the server's name, for example to ``/wavemap/map``. In ROS1, this is always the case for relative names and the ``~/`` prefix must be left out.
 
 Publish map
 ===========
@@ -41,7 +43,7 @@ Selected by setting ``map_operations[i]/type`` to ``"publish_map"``.
 This operation publishes the current map to a ROS topic, allowing other ROS nodes to access and utilize the map's data.
 
 .. doxygenstruct:: wavemap::PublishMapOperationConfig
-    :project: wavemap_ros1
+    :project: wavemap_ros2
     :members:
 
 Publish pointcloud
@@ -51,7 +53,7 @@ Selected by setting ``map_operations[i]/type`` to ``"publish_pointcloud"``.
 This operation publishes a pointcloud representation of the map to a ROS topic, enabling processing by ROS nodes without requiring wavemap's C++ library.
 
 .. doxygenstruct:: wavemap::PublishPointcloudOperationConfig
-    :project: wavemap_ros1
+    :project: wavemap_ros2
     :members:
 
 Crop map
@@ -61,5 +63,5 @@ Selected by setting ``map_operations[i]/type`` to ``"crop_map"``.
 This operation crops the map to a specified radius around the robot, to enable local mapping.
 
 .. doxygenstruct:: wavemap::CropMapOperationConfig
-    :project: wavemap_ros1
+    :project: wavemap_ros2
     :members:

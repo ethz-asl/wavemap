@@ -7,7 +7,7 @@ Wavemap is a fast multi-resolution volumetric mapping library. Robots plan and a
 - `library/cpp`: C++17 library, split into `core` (maps, integrators, queries), `io` and `pipeline`. It must not depend on ROS.
 - `library/python`: `pywavemap`, the nanobind bindings for the C++ library.
 - `interfaces/ros1`: ROS1 messages, conversions, server, RViz plugin and examples. Only gets bug fixes and updates for library changes.
-- `interfaces/ros2`: ROS2 messages, conversions and examples. New ROS features go here.
+- `interfaces/ros2`: ROS2 messages, conversions, server and examples. New ROS features go here.
 - `examples`, `docs` (Sphinx and Doxygen) and `tooling` (scripts, Dockerfiles and JSON schemas for configs).
 
 ## Principles
@@ -148,7 +148,7 @@ For docs and examples, see the next section.
 | Change | Also update |
 |---|---|
 | New `.cc` file or test | The explicit source list in the nearest `CMakeLists.txt` |
-| New or changed config option | `tooling/schemas/wavemap` and affected configs in `interfaces/ros1/wavemap_ros/config` |
+| New or changed config option | `tooling/schemas/wavemap` and affected configs in `interfaces/ros2/wavemap_ros/config` and `interfaces/ros1/wavemap_ros/config` |
 | New map type | Factory, `io` streaming, ROS messages and conversions, RViz plugin, Python bindings and `ConfigGenerator` |
 | Python API | `library/python/src`, `library/python/src/pywavemap/__init__.py` and Python tests |
 | Dependency | `library/cpp/cmake`, `package.xml` files, `tooling/docker` and CI workflows |

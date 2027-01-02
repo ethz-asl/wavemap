@@ -56,5 +56,5 @@ qtcreator-*
 # Docs
 docs/cpp_api
 docs/_doxygen_cpp
-docs/_doxygen_ros1
+docs/_doxygen_ros2
 docs/_build

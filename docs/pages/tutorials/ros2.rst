@@ -2,7 +2,7 @@ ROS2 Interface
 ##############
 .. rstcheck: ignore-roles=gh_file
 
-In the sections that follow, we start by providing an overview of the packages that are included in wavemap's ROS2 interface. We then explain how you can interact with wavemap in your own ROS nodes.
+In the sections that follow, we start by providing an overview of the packages that are included in wavemap's ROS2 interface. We then discuss how they can be configured to process your own sensor data. Finally, we explain how you can interact with wavemap in your own ROS nodes.
 
 Overview of packages
 ********************
@@ -11,7 +11,104 @@ Wavemap's ROS2 interface consists of the following packages:
 * ``wavemap``: A wrapper that makes wavemap's C++ library available in colcon workspaces
 * ``wavemap_msgs``: Message types to transmit wavemap maps over ROS
 * ``wavemap_ros_conversions``: Conversions between ROS and internal wavemap types
+* ``wavemap_ros``: The ROS server, and example config and launch files
 * ``wavemap_all``: A meta package that builds all of the above packages
+
+Your own data
+*************
+The only requirements to run wavemap on your own robot are:
+
+1. a source of depth measurements,
+2. sensor pose (estimates) for each measurement.
+
+Wavemap's ROS2 server subscribes to depth images and pointclouds, and looks up the sensor's pose at the time of each measurement in the TF tree. It can be started with:
+
+.. code-block:: bash
+
+    ros2 launch wavemap_ros wavemap_server.launch.xml config_file:=/path/to/your/config.yaml
+
+We provide example :gh_file:`config files <interfaces/ros2/wavemap_ros/config>` for several sensors. An overview of all the available settings is provided on the :doc:`parameters page <../parameters/index>`. To use the time of a simulator or a bag that is being played back, also set ``use_sim_time:=true``.
+
+Poses
+=====
+Wavemap does not estimate the sensor's pose. It therefore has to be used together with an odometry or SLAM system, or a robot that provides its own state estimate. Please make sure that:
+
+* the TF tree connects the sensor's frame to the ``world_frame`` that is set in the config file (``odom`` in our examples),
+* poses and measurements are timestamped with the same clock.
+
+Measurements are queued until their pose is available. If you see warnings about dropped measurements, one of these points is usually the cause.
+
+Example sensors
+===============
+The following launch files start a sensor's driver together with wavemap. We have not been able to test them on real sensors yet, so please `let us know <https://github.com/ethz-asl/wavemap/issues>`_ if something doesn't work as expected.
+
+Ouster LiDARs
+-------------
+Install the `Ouster driver <https://github.com/ouster-lidar/ouster-ros/tree/ros2>`_, for example with ``sudo apt install ros-jazzy-ouster-ros``. In Lyrical, it currently has to be built from source. Then run:
+
+.. code-block:: bash
+
+    ros2 launch wavemap_ros ouster.launch.xml sensor_hostname:=192.168.1.100
+
+This uses our config for the OS0-128. For other models, set the ``config_file`` argument and update the projection model's settings to match your sensor. The required pose is that of the ``os_sensor`` frame.
+
+.. note::
+
+    If you start the driver yourself, set its ``point_cloud_frame`` parameter to ``os_sensor``. Wavemap's projection model for Ouster LiDARs expects points in this frame, while the driver uses ``os_lidar`` by default.
+
+Livox MID-360
+-------------
+Build `livox_ros_driver2 <https://github.com/Livox-SDK/livox_ros_driver2>`_ by following its instructions, and source its workspace. Then build (or rebuild) wavemap, such that it can find the driver's message type, and run:
+
+.. code-block:: bash
+
+    ros2 launch wavemap_ros livox_mid360.launch.xml livox_config_file:=/path/to/your/MID360_config.json
+
+The driver's config file contains the IP addresses of the sensor and your computer. The required pose is that of the ``livox_frame`` frame.
+
+RealSense D435
+--------------
+Install the `RealSense driver <https://github.com/realsenseai/realsense-ros>`_ with ``sudo apt install ros-${ROS_DISTRO}-realsense2-camera``. Next, copy our :gh_file:`config file <interfaces/ros2/wavemap_ros/config/wavemap_realsense_d435.yaml>` and replace its intrinsics with the values that your camera publishes on ``/camera/camera/depth/camera_info``. Then run:
+
+.. code-block:: bash
+
+    ros2 launch wavemap_ros realsense_d435.launch.xml config_file:=/path/to/your/config.yaml
+
+The required pose is that of the ``camera_link`` frame.
+
+Publishing maps
+===============
+The server can publish its map to ROS topics, as explained in the documentation on :ref:`ROS map operations <configuration_map_operations_ros>`. In our example configs, it is published on ``/wavemap/map``.
+
+To save bandwidth, only the parts of the map that changed are published. Nodes that start later can request the full map by calling:
+
+.. code-block:: bash
+
+    ros2 service call /wavemap/map_request_full std_srvs/srv/Empty
+
+Saving and loading maps
+=======================
+The server's map can be written to disk with:
+
+.. code-block:: bash
+
+    ros2 service call /wavemap/save_map wavemap_msgs/srv/FilePath "{file_path: /path/to/your/map.wvmp}"
+
+Saved maps can subsequently be used :ref:`in C++ <cpp-code-examples-read-map>` (with or without ROS) and :ref:`in Python <python-code-examples-read-map>`.
+
+To continue mapping from a saved map, load it with:
+
+.. code-block:: bash
+
+    ros2 service call /wavemap/load_map wavemap_msgs/srv/FilePath "{file_path: /path/to/your/map.wvmp}"
+
+This replaces the server's current map. The saved map must have the same :doc:`type <../parameters/map>` as the map in the server's config. Maps of type ``hashed_wavelet_octree`` and ``hashed_chunked_wavelet_octree`` use the same file format and can be loaded into either.
+
+If ``allow_reset_map_service`` is enabled in the config, the map can be cleared with:
+
+.. code-block:: bash
+
+    ros2 service call /wavemap/reset_map std_srvs/srv/Trigger
 
 Your own code
 *************
@@ -71,9 +168,19 @@ and maps can be sent over ROS with
 
 Migrating from ROS1
 *******************
-The packages have the same names in ROS1 and ROS2, and the conversion functions in ``wavemap_ros_conversions`` have nearly the same signatures. The main differences are:
+The packages have the same names in ROS1 and ROS2, and the server uses the same config files, topics and services. The main differences are described below.
 
-* ROS2 maps of type ``hashed_wavelet_octree`` and ``hashed_chunked_wavelet_octree`` are transmitted as flat arrays, which are faster to send. This only matters if you access the messages' fields directly instead of using the conversion functions.
+Server:
+
+* The path to the config file is passed through the ``config_file`` parameter, instead of loading the file's contents into the ROS parameter server.
+* The server exits with an error if its config is invalid.
+* Relative topic names, such as ``map``, are resolved in the node's namespace. To publish below the node's own name, as in ROS1, use ``~/map``.
+* ``undistort_motion`` can only be used for inputs of ``topic_type`` ``ouster`` or ``livox``. Clouds without the required timestamps are dropped, instead of being used without undistorting them.
+* The ``projected_range_image_topic_name`` and ``projected_pointcloud_topic_name`` options have been removed.
+
+Messages and conversions:
+
+* Maps of type ``hashed_wavelet_octree`` and ``hashed_chunked_wavelet_octree`` are transmitted as flat arrays, which are faster to send. This only matters if you access the messages' fields directly instead of using the conversion functions.
 * ``convert::rosMsgToMap`` keeps the existing map if a message is invalid, instead of resetting it to a ``nullptr``.
 * Config files are loaded with ``convert::yamlFileToParams``, which replaces ``param::convert::toParamMap``.
 

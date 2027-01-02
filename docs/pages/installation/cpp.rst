@@ -6,7 +6,7 @@ C++ (CMake)
 
 Wavemap's C++ library can be used as standard CMake package. In the following sections, we'll present four ways in which you can include it in your own CMake project.
 
-Note that if you intend to use wavemap with ROS1, you can skip this guide and proceed directly to the :doc:`ROS1 installation page <ros1>`.
+Note that if you intend to use wavemap with ROS, you can skip this guide and proceed directly to the :doc:`ROS2 <ros2>` or :doc:`ROS1 <ros1>` installation page.
 
 Prerequisites
 *************

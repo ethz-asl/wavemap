@@ -1,0 +1,24 @@
+<!-- Map with a Livox MID-360 LiDAR.
+     Requires livox_ros_driver2, which must be built before wavemap_ros, and an
+     odometry system that publishes the pose of the sensor (frame livox_frame)
+     in the world frame (odom) on /tf. -->
+<launch>
+  <arg name="livox_config_file"
+       default="$(find-pkg-share livox_ros_driver2)/config/MID360_config.json"
+       description="Path to the driver's JSON file, with the IP addresses."/>
+  <arg name="config_file"
+       default="$(find-pkg-share wavemap_ros)/config/wavemap_livox_mid360.yaml"
+       description="Path to the YAML file with wavemap's settings."/>
+
+  <node pkg="livox_ros_driver2" exec="livox_ros_driver2_node"
+        name="livox_lidar_publisher" output="screen">
+    <param name="user_config_path" value="$(var livox_config_file)" type="str"/>
+    <!-- Use Livox's own message format -->
+    <param name="xfer_format" value="1"/>
+    <param name="frame_id" value="livox_frame"/>
+  </node>
+
+  <include file="$(find-pkg-share wavemap_ros)/launch/wavemap_server.launch.xml">
+    <arg name="config_file" value="$(var config_file)"/>
+  </include>
+</launch>

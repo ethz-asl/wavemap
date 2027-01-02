@@ -42,10 +42,10 @@ jobs:
         shell: bash
         run: doxygen Doxyfile_cpp
 
-      - name: Parse ROS1 Interface with Doxygen
+      - name: Parse ROS2 Interface with Doxygen
         working-directory: ${{github.workspace}}/docs
         shell: bash
-        run: doxygen Doxyfile_ros1
+        run: doxygen Doxyfile_ros2
 
       - name: Build Python API (parsed by Sphinx)
         run: python -m pip install -v ./library/python/

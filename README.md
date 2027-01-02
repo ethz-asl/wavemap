@@ -17,6 +17,8 @@ The framework is very flexible and supports several data structures, measurement
 
 Wavemap provides [C++](https://ethz-asl.github.io/wavemap/pages/tutorials/cpp) and [Python](https://ethz-asl.github.io/wavemap/pages/tutorials/python) APIs and interfaces to [ROS2](https://ethz-asl.github.io/wavemap/pages/tutorials/ros2) and [ROS1](https://ethz-asl.github.io/wavemap/pages/tutorials/ros1). The code is extensively tested on Intel, AMD and ARM CPUs on Ubuntu 20.04, 22.04, 24.04 and 26.04. Example Docker files [are available](https://github.com/ethz-asl/wavemap/tree/main/tooling/docker) and documented in the [installation instructions](https://ethz-asl.github.io/wavemap/pages/installation/index). We [welcome contributions](https://ethz-asl.github.io/wavemap/pages/contributing).
 
+The design of the ROS2 interface was inspired by the [community port](https://github.com/Forestry-Robotics-UC/wavemap2) from [Forestry-Robotics-UC](https://github.com/Forestry-Robotics-UC) and [akhilj95](https://github.com/akhilj95). Thank you!
+
 ⭐ If you find wavemap useful, star it on GitHub to get notified of new releases!
 
 ## Documentation

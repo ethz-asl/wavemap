@@ -1,0 +1,22 @@
+<!-- Map with a RealSense D435 depth camera.
+     Requires realsense2_camera, and an odometry system that publishes the pose
+     of the camera (frame camera_link) in the world frame (odom) on /tf. -->
+<launch>
+  <arg name="config_file"
+       default="$(find-pkg-share wavemap_ros)/config/wavemap_realsense_d435.yaml"
+       description="Path to the YAML file with wavemap's settings. Must contain your camera's intrinsics."/>
+
+  <!-- NOTE: The driver also has an argument named config_file. The group prevents
+             it from receiving wavemap's config. -->
+  <group scoped="true" forwarding="false">
+    <include file="$(find-pkg-share realsense2_camera)/launch/rs_launch.py">
+      <!-- NOTE: The resolution must match the config file. -->
+      <arg name="depth_module.depth_profile" value="848x480x30"/>
+      <arg name="enable_color" value="false"/>
+    </include>
+  </group>
+
+  <include file="$(find-pkg-share wavemap_ros)/launch/wavemap_server.launch.xml">
+    <arg name="config_file" value="$(var config_file)"/>
+  </include>
+</launch>

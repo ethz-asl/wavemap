@@ -28,7 +28,7 @@ To help you get started quickly, we provide example :gh_file:`config <interfaces
 
 Publishing maps
 ===============
-Wavemap's ROS server offers multiple ways to publish its maps to ROS topics, enabling visualization and usage by other ROS nodes. Please refer to the documentation on :ref:`ROS1 map operations <configuration_map_operations_ros1>` for an overview of the available options.
+Wavemap's ROS server offers multiple ways to publish its maps to ROS topics, enabling visualization and usage by other ROS nodes. Please refer to the documentation on :ref:`ROS map operations <configuration_map_operations_ros>` for an overview of the available options.
 
 Saving and loading maps
 =======================

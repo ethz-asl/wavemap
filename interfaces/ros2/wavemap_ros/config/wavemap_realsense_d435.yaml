@@ -1,0 +1,49 @@
+general:
+  world_frame: "odom"
+  logging_level: info
+  allow_reset_map_service: true
+
+map:
+  type: hashed_chunked_wavelet_octree
+  min_cell_width: { meters: 0.05 }
+
+map_operations:
+  - type: threshold_map
+    once_every: { seconds: 2.0 }
+  - type: prune_map
+    once_every: { seconds: 10.0 }
+  - type: publish_map
+    once_every: { seconds: 2.0 }
+
+measurement_integrators:
+  realsense_d435:
+    projection_model:
+      # NOTE: The intrinsics differ between cameras and resolutions. Replace the
+      #       values below with those from your camera's topic
+      #       /camera/camera/depth/camera_info, where K = [fx 0 cx 0 fy cy 0 0 1].
+      #       The defaults are approximations, computed from the field of view
+      #       in the D435's datasheet (87° x 58°).
+      type: pinhole_camera_projector
+      width: 848
+      height: 480
+      fx: 446.8
+      fy: 433.0
+      cx: 424.0
+      cy: 240.0
+    measurement_model:
+      type: continuous_ray
+      range_sigma: { meters: 0.025 }
+      scaling_free: 0.2
+      scaling_occupied: 0.4
+    integration_method:
+      type: hashed_chunked_wavelet_integrator
+      min_range: { meters: 0.3 }
+      max_range: { meters: 3.0 }
+
+inputs:
+  - type: depth_image_topic
+    topic_name: "/camera/camera/depth/image_rect_raw"
+    measurement_integrator_names: realsense_d435
+    depth_scale_factor: 0.001
+    topic_queue_length: 10
+    max_wait_for_pose: { seconds: 1.0 }
