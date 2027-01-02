@@ -21,7 +21,9 @@
     },
     "tree_height": {
       "description": "Height of the octree in each hashed block.",
-      "type": "integer"
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9
     },
     "only_prune_blocks_if_unused_for": {
       "description": "Only prune blocks if they have not been updated for at least this amount of time. Useful to avoid pruning blocks that are still being updated, whose nodes would most likely directly be reallocated if pruned.",
