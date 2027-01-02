@@ -90,7 +90,7 @@ Follow the [Google C++ style guide](https://google.github.io/styleguide/cppguide
 - Follow the [Google Python style guide](https://google.github.io/styleguide/pyguide.html) and the surrounding code. Let `pre-commit` handle formatting.
 - Document bindings with Sphinx fields (`:param name:`), like the existing ones.
 - Add type annotations to new public functions and non-trivial helpers.
-- Stay compatible with Python 3.8.
+- Stay compatible with Python 3.10, the default on the oldest Ubuntu version in our Python CI.
 
 ## Correctness pitfalls
 

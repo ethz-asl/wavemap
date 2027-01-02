@@ -1,7 +1,7 @@
 # Select a git branch, tag or commit
 ARG WAVEMAP_VERSION=main
 
-FROM debian:11.10
+FROM debian:13.8
 
 ARG WAVEMAP_VERSION
 
@@ -15,4 +15,4 @@ RUN git clone --branch ${WAVEMAP_VERSION} https://github.com/ethz-asl/wavemap.gi
 
 WORKDIR /wavemap/library/python
 # hadolint ignore=DL3042
-RUN pip3 install .
+RUN pip3 install . --break-system-packages
