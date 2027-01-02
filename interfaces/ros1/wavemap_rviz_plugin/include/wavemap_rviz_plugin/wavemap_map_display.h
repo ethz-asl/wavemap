@@ -66,7 +66,7 @@ class WavemapMapDisplay : public rviz::MessageFilterDisplay<wavemap_msgs::Map> {
   // Storage and message parsers for the map
   const std::shared_ptr<MapAndMutex> map_and_mutex_ =
       std::make_shared<MapAndMutex>();
-  void updateMapFromRosMsg(const wavemap_msgs::Map& map_msg);
+  bool updateMapFromRosMsg(const wavemap_msgs::Map& map_msg);
 
   // Submenus for each visual's properties
   rviz::EnumProperty source_mode_property_{"Source", "",

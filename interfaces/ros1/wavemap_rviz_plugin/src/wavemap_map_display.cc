@@ -86,7 +86,11 @@ void WavemapMapDisplay::processMessage(
     ROS_WARN("Ignoring request to process non-existent octree msg (nullptr).");
     return;
   }
-  updateMapFromRosMsg(*map_msg);
+  if (!updateMapFromRosMsg(*map_msg)) {
+    // Keep the visuals as is, to avoid moving the old map to the new pose
+    ROS_WARN("Failed to parse map message.");
+    return;
+  }
 
   // Check that the visuals are initialized before continuing
   if (!voxel_visual_ || !slice_visual_) {
@@ -115,12 +119,10 @@ void WavemapMapDisplay::processMessage(
   updateVisuals();
 }
 
-void WavemapMapDisplay::updateMapFromRosMsg(const wavemap_msgs::Map& map_msg) {
+bool WavemapMapDisplay::updateMapFromRosMsg(const wavemap_msgs::Map& map_msg) {
   ProfilerZoneScoped;
   std::scoped_lock lock(map_and_mutex_->mutex);
-  if (!convert::rosMsgToMap(map_msg, map_and_mutex_->map)) {
-    ROS_WARN("Failed to parse map message.");
-  }
+  return convert::rosMsgToMap(map_msg, map_and_mutex_->map);
 }
 
 void WavemapMapDisplay::updateSourceModeCallback() {
