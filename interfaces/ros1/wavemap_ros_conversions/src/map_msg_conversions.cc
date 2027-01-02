@@ -98,29 +98,11 @@ bool mapToRosMsg(const MapBase& map, const std::string& frame_id,
 bool rosMsgToMap(const wavemap_msgs::Map& msg, MapBase::Ptr& map) {
   ProfilerZoneScoped;
   // Check validity
-  bool is_valid = true;
-  std::string error_msg =
-      "Maps must be serialized as either one hashed block data structure, "
-      "wavelet octree, or hashed wavelet octree. ";
-  if (1 < msg.hashed_blocks.size()) {
-    error_msg += "Message contains multiple hashed block data structures. ";
-    is_valid = false;
-  }
-  if (1 < msg.wavelet_octree.size()) {
-    error_msg += "Message contains multiple wavelet octrees. ";
-    is_valid = false;
-  }
-  if (1 < msg.hashed_wavelet_octree.size()) {
-    error_msg += "Message contains multiple hashed wavelet octrees. ";
-    is_valid = false;
-  }
-  if (msg.hashed_blocks.empty() && msg.wavelet_octree.empty() &&
-      msg.hashed_wavelet_octree.empty()) {
-    error_msg += "Message contains neither. ";
-    is_valid = false;
-  }
-  if (!is_valid) {
-    ROS_WARN_STREAM(error_msg + "Ignoring.");
+  const size_t num_maps = msg.hashed_blocks.size() + msg.wavelet_octree.size() +
+                          msg.hashed_wavelet_octree.size();
+  if (num_maps != 1) {
+    ROS_WARN_STREAM("Map messages must contain exactly one map, but received "
+                    << num_maps << ". Ignoring.");
     map = nullptr;
     return false;
   }

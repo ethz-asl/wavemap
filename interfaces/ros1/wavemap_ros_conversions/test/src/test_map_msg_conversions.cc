@@ -219,6 +219,21 @@ class MalformedMapMsgTest : public ::testing::Test {
   }
 };
 
+TEST_F(MalformedMapMsgTest, RejectMessagesWithoutExactlyOneMap) {
+  MapBase::Ptr map;
+  wavemap_msgs::Map map_msg;
+  EXPECT_FALSE(convert::rosMsgToMap(map_msg, map));
+  EXPECT_FALSE(map);
+
+  // The message contains two maps of different types
+  map_msg = createMapMsg<HashedBlocks>(kMalformedBlockCell, kValidBlockCell);
+  map_msg.hashed_wavelet_octree =
+      createMapMsg<HashedWaveletOctree>(kMalformedBlockCell, kValidBlockCell)
+          .hashed_wavelet_octree;
+  EXPECT_FALSE(convert::rosMsgToMap(map_msg, map));
+  EXPECT_FALSE(map);
+}
+
 TEST_F(MalformedMapMsgTest, HashedBlockWithWrongNumberOfValues) {
   const auto map_msg =
       createMapMsg<HashedBlocks>(kMalformedBlockCell, kValidBlockCell);
