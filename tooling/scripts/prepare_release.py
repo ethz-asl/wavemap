@@ -19,6 +19,7 @@ class PkgType(Enum):
             PkgType.CPP: 'C++',
             PkgType.PYTHON_BINDINGS: 'Python',
             PkgType.ROS1: 'ROS1',
+            PkgType.ROS2: 'ROS2',
             PkgType.PYTHON: 'Python'
         }[self]
 
@@ -26,6 +27,7 @@ class PkgType(Enum):
     PYTHON_BINDINGS = 2
     ROS1 = 3
     PYTHON = 4
+    ROS2 = 5
 
 
 # Class used to specify a package in our repository
@@ -44,6 +46,14 @@ pkgs = {
         Pkg('pywavemap', PkgType.PYTHON_BINDINGS, 'library/python', [])
     ],
     'interfaces': [
+        Pkg('wavemap', PkgType.ROS2, 'interfaces/ros2/wavemap', []),
+        Pkg('wavemap_msgs', PkgType.ROS2, 'interfaces/ros2/wavemap_msgs', []),
+        Pkg('wavemap_ros_conversions', PkgType.ROS2,
+            'interfaces/ros2/wavemap_ros_conversions', []),
+        Pkg('wavemap_ros', PkgType.ROS2, 'interfaces/ros2/wavemap_ros', []),
+        Pkg('wavemap_rviz_plugin', PkgType.ROS2,
+            'interfaces/ros2/wavemap_rviz_plugin', []),
+        Pkg('wavemap_all', PkgType.ROS2, 'interfaces/ros2/wavemap_all', []),
         Pkg('wavemap', PkgType.ROS1, 'interfaces/ros1/wavemap', []),
         Pkg('wavemap_msgs', PkgType.ROS1, 'interfaces/ros1/wavemap_msgs', []),
         Pkg('wavemap_ros_conversions', PkgType.ROS1,
@@ -59,6 +69,8 @@ pkgs = {
     ],
     'examples': [
         Pkg('wavemap_examples_cpp', PkgType.CPP, 'examples/cpp', []),
+        Pkg('wavemap_examples_ros2', PkgType.ROS2,
+            'interfaces/ros2/wavemap_examples_ros2', []),
         Pkg('wavemap_examples_ros1', PkgType.ROS1,
             'interfaces/ros1/wavemap_examples_ros1', ['examples/ros1']),
         Pkg('wavemap_examples_python', PkgType.PYTHON, 'examples/python', [])
@@ -184,6 +196,10 @@ def update_release_files(previous_version: str, new_version: str) -> None:
             section_changelog = os.linesep.join(commit_msgs)
             section_contributors = f'* Contributors: {", ".join(authors)}'
 
+            # Separate the title from the first release in new changelogs
+            if len(changelog) == 3:
+                changelog.append(os.linesep)
+
             # Append the new section, below the changelog title
             changelog.insert(4, section_title + os.linesep)
             changelog.insert(5, section_title_underline + os.linesep)
@@ -257,7 +273,7 @@ def update_release_files(previous_version: str, new_version: str) -> None:
                 print(f'Could NOT find CMakeLists.txt for {pkg_debug_name}')
                 raise SystemExit
 
-        if pkg.type == PkgType.ROS1:
+        if pkg.type in (PkgType.ROS1, PkgType.ROS2):
             pkg_xml_path = os.path.join(pkg.current_path, 'package.xml')
             if os.path.exists(pkg_xml_path):
                 # Parse the XML file
@@ -310,10 +326,12 @@ def draft_release_notes(version: str) -> None:
     out += '\n'
 
     out += '### Interfaces\n'
-    out += '* ROS1\n'
-    for pkg in pkgs['interfaces']:
-        out += f'  * [{pkg.name}](https://github.com/ethz-asl/wavemap/blob/'
-        out += f'v{version}/{pkg.current_path}/CHANGELOG.rst)\n'
+    for pkg_type in (PkgType.ROS2, PkgType.ROS1):
+        out += f'* {pkg_type}\n'
+        for pkg in pkgs['interfaces']:
+            if pkg.type == pkg_type:
+                out += f'  * [{pkg.name}](https://github.com/ethz-asl/wavemap/'
+                out += f'blob/v{version}/{pkg.current_path}/CHANGELOG.rst)\n'
     out += '\n'
 
     out += '### Examples\n'
@@ -332,6 +350,19 @@ def draft_release_notes(version: str) -> None:
     out += '  * To install wavemap\'s Python API, please see '
     out += '[these instructions]'
     out += '(https://ethz-asl.github.io/wavemap/pages/installation/python)\n'
+    out += '* ROS2\n'
+    out += '  * Colcon\n'
+    out += '    * Go to your colcon workspace src directory: '
+    out += '`cd ~/colcon_ws/src`\n'
+    out += '    * Pull the newest wavemap code: '
+    out += '`cd wavemap && git checkout main && git pull`\n'
+    out += '    * Rebuild wavemap: `cd ~/colcon_ws && colcon build '
+    out += '--packages-up-to wavemap_all '
+    out += '--cmake-args -DCMAKE_BUILD_TYPE=Release`\n'
+    out += '  * Docker\n'
+    out += '    * `docker build --tag=wavemap_ros2 --pull '
+    out += '--file=tooling/docker/ros2/Dockerfile '
+    out += f'"https://github.com/ethz-asl/wavemap.git#v{version}"`\n'
     out += '* ROS1\n'
     out += '  * Catkin\n'
     out += '    * Go to your catkin workspace src directory: '
