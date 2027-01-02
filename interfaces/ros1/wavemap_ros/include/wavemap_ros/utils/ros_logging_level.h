@@ -5,7 +5,6 @@
 
 #include <ros/console.h>
 #include <wavemap/core/config/type_selector.h>
-#include <wavemap/core/utils/logging.h>
 
 namespace wavemap {
 struct RosLoggingLevel : public TypeSelector<RosLoggingLevel> {
@@ -19,9 +18,6 @@ struct RosLoggingLevel : public TypeSelector<RosLoggingLevel> {
       ros::console::levels::Debug, ros::console::levels::Info,
       ros::console::levels::Warn, ros::console::levels::Error,
       ros::console::levels::Fatal};
-
-  // Conversion to logging::Level (from the C++ Library)
-  operator logging::Level() const;  // NOLINT
 
   // Apply the logger level to a given output
   bool applyToRosConsole(
