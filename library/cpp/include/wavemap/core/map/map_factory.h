@@ -9,9 +9,7 @@
 namespace wavemap {
 class MapFactory {
  public:
-  static std::unique_ptr<MapBase> create(
-      const param::Value& params,
-      std::optional<MapType> default_map_type = std::nullopt);
+  static std::unique_ptr<MapBase> create(const param::Value& params);
 
   static std::unique_ptr<MapBase> create(MapType map_type,
                                          const param::Value& params);

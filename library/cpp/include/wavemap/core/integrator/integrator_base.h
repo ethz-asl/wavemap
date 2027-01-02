@@ -17,16 +17,15 @@ struct IntegratorType : TypeSelector<IntegratorType> {
   enum Id : TypeId {
     kRayTracingIntegrator,
     kFixedResolutionIntegrator,
-    kCoarseToFineIntegrator,
     kWaveletIntegrator,
     kHashedWaveletIntegrator,
     kHashedChunkedWaveletIntegrator
   };
 
   static constexpr std::array names = {
-      "ray_tracing_integrator",    "fixed_resolution_integrator",
-      "coarse_to_fine_integrator", "wavelet_integrator",
-      "hashed_wavelet_integrator", "hashed_chunked_wavelet_integrator"};
+      "ray_tracing_integrator", "fixed_resolution_integrator",
+      "wavelet_integrator", "hashed_wavelet_integrator",
+      "hashed_chunked_wavelet_integrator"};
 };
 
 class IntegratorBase {

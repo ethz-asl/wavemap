@@ -72,7 +72,8 @@ class RosServer {
   //! Returns false and keeps the current map if the file could not be read or
   //! its map type differs from the type the server is configured to use.
   //! The measurement integrators are recreated from the ROS params, which drops
-  //! those that were added through the C++ API.
+  //! those that were added through the C++ API. If some can't be recreated, an
+  //! error is logged and the server continues without them.
   bool loadMap(const std::filesystem::path& file_path);
 
  private:
@@ -90,7 +91,7 @@ class RosServer {
 
   // Map management pipeline
   std::shared_ptr<Pipeline> pipeline_;
-  void addConfiguredIntegrators();
+  bool addConfiguredIntegrators();
 
   // Measurement and pose inputs
   std::vector<std::unique_ptr<RosInputBase>> inputs_;

@@ -5,24 +5,16 @@
 #include "wavemap/core/map/hashed_blocks.h"
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
-#include "wavemap/core/map/volumetric_octree.h"
 #include "wavemap/core/map/wavelet_octree.h"
 
 namespace wavemap {
-std::unique_ptr<MapBase> MapFactory::create(
-    const param::Value& params, std::optional<MapType> default_map_type) {
+std::unique_ptr<MapBase> MapFactory::create(const param::Value& params) {
   if (const auto type = MapType::from(params); type) {
     return create(type.value(), params);
   }
 
-  if (default_map_type.has_value()) {
-    WAVEMAP_LOG(Warning) << "Default type \""
-                         << default_map_type.value().toStr()
-                         << "\" will be created instead.";
-    return create(default_map_type.value(), params);
-  }
-
-  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error)
+      << "Map could not be created, because its type is missing or unknown.";
   return nullptr;
 }
 
@@ -36,15 +28,6 @@ std::unique_ptr<MapBase> MapFactory::create(MapType map_type,
         WAVEMAP_LOG(Error)
             << "Hashed blocks volumetric data structure config could "
                "not be loaded.";
-        return nullptr;
-      }
-    }
-    case MapType::kOctree: {
-      if (const auto config = VolumetricOctreeConfig::from(params); config) {
-        return std::make_unique<VolumetricOctree>(config.value());
-      } else {
-        WAVEMAP_LOG(Error)
-            << "Octree volumetric data structure config could not be loaded.";
         return nullptr;
       }
     }

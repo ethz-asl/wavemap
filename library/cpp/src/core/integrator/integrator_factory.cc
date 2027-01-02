@@ -6,7 +6,6 @@
 #include "wavemap/core/integrator/integrator_base.h"
 #include "wavemap/core/integrator/measurement_model/measurement_model_factory.h"
 #include "wavemap/core/integrator/projection_model/projector_factory.h"
-#include "wavemap/core/integrator/projective/coarse_to_fine/coarse_to_fine_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_chunked_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/wavelet_integrator.h"
@@ -16,23 +15,15 @@
 namespace wavemap {
 std::unique_ptr<IntegratorBase> IntegratorFactory::create(
     const param::Value& params, MapBase::Ptr occupancy_map,
-    std::shared_ptr<ThreadPool> thread_pool,
-    std::optional<IntegratorType> default_integrator_type) {
+    std::shared_ptr<ThreadPool> thread_pool) {
   if (const auto type = IntegratorType::from(params, "integration_method");
       type) {
     return create(type.value(), params, std::move(occupancy_map),
                   std::move(thread_pool));
   }
 
-  if (default_integrator_type.has_value()) {
-    WAVEMAP_LOG(Warning) << "Default type \""
-                         << default_integrator_type.value().toStr()
-                         << "\" will be created instead.";
-    return create(default_integrator_type.value(), params,
-                  std::move(occupancy_map), std::move(thread_pool));
-  }
-
-  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "Integrator could not be created, because its type is "
+                        "missing or unknown.";
   return nullptr;
 }
 
@@ -91,21 +82,6 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
       return std::make_unique<FixedResolutionIntegrator>(
           integrator_config.value(), projection_model, posed_range_image,
           beam_offset_image, measurement_model, std::move(occupancy_map));
-    }
-    case IntegratorType::kCoarseToFineIntegrator: {
-      auto octree_map =
-          std::dynamic_pointer_cast<VolumetricOctree>(occupancy_map);
-      if (octree_map) {
-        return std::make_unique<CoarseToFineIntegrator>(
-            integrator_config.value(), projection_model, posed_range_image,
-            beam_offset_image, measurement_model, std::move(octree_map));
-      } else {
-        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
-                           << " only supports data structures of type "
-                           << MapType::toStr(MapType::kOctree)
-                           << ". Returning nullptr.";
-      }
-      break;
     }
     case IntegratorType::kWaveletIntegrator: {
       auto wavelet_map =

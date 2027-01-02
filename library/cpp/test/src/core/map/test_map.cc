@@ -12,7 +12,6 @@
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/map/volumetric_octree.h"
 #include "wavemap/core/map/wavelet_octree.h"
 #include "wavemap/test/config_generator.h"
 #include "wavemap/test/eigen_utils.h"
@@ -29,8 +28,8 @@ class MapTest : public FixtureBase,
 };
 
 using MapTypes =
-    ::testing::Types<HashedBlocks, VolumetricOctree, WaveletOctree,
-                     HashedWaveletOctree, HashedChunkedWaveletOctree>;
+    ::testing::Types<HashedBlocks, WaveletOctree, HashedWaveletOctree,
+                     HashedChunkedWaveletOctree>;
 TYPED_TEST_SUITE(MapTest, MapTypes, );
 
 TYPED_TEST(MapTest, InitializationAndClearing) {
@@ -205,8 +204,7 @@ TYPED_TEST(MapTest, InsertionAndLeafVisitor) {
   }
 }
 
-// TODO(victorr): For classes derived from VolumetricOctreeInterface, test
-//                NodeIndex based setters and getters (incl. whether values of
-//                all children are updated but nothing spills to the
-//                neighbors)
+// TODO(victorr): For octree-based maps, test NodeIndex based setters and
+//                getters (incl. whether values of all children are updated but
+//                nothing spills to the neighbors)
 }  // namespace wavemap

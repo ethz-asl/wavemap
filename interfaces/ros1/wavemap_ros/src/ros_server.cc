@@ -69,7 +69,9 @@ RosServer::RosServer(ros::NodeHandle nh, ros::NodeHandle nh_private,
   }
 
   // Add measurement integrators to pipeline
-  addConfiguredIntegrators();
+  // NOTE: We refuse to start if any of them is invalid, because the map would
+  //       otherwise silently miss that integrator's measurements.
+  CHECK(addConfiguredIntegrators());
 
   // Setup measurement inputs
   const param::Array input_param_array =
@@ -183,7 +185,11 @@ bool RosServer::loadMap(const std::filesystem::path& file_path) {
   // Switch to the new map
   occupancy_map_ = std::move(loaded_map);
   pipeline_->setMap(occupancy_map_);
-  addConfiguredIntegrators();
+  if (!addConfiguredIntegrators()) {
+    ROS_ERROR(
+        "The map was loaded, but not all measurement integrators could be "
+        "recreated. Measurements for the missing ones will be ignored.");
+  }
 
   // Publish it right away, instead of waiting for the next measurement
   pipeline_->runOperations(/*force_run_all=*/true);
@@ -191,17 +197,22 @@ bool RosServer::loadMap(const std::filesystem::path& file_path) {
 }
 
 MapBase::Ptr RosServer::createEmptyMap() const {
-  return MapFactory::create(param::convert::toParamValue(nh_private_, "map"),
-                            MapType::kHashedBlocks);
+  return MapFactory::create(param::convert::toParamValue(nh_private_, "map"));
 }
 
-void RosServer::addConfiguredIntegrators() {
+bool RosServer::addConfiguredIntegrators() {
+  bool all_added = true;
   const param::Map measurement_integrator_param_map =
       param::convert::toParamMap(nh_private_, "measurement_integrators");
   for (const auto& [integrator_name, integrator_params] :
        measurement_integrator_param_map) {
-    pipeline_->addIntegrator(integrator_name, integrator_params);
+    if (!pipeline_->addIntegrator(integrator_name, integrator_params)) {
+      ROS_ERROR_STREAM("Could not create measurement integrator \""
+                       << integrator_name << "\".");
+      all_added = false;
+    }
   }
+  return all_added;
 }
 
 void RosServer::advertiseServices(ros::NodeHandle& nh_private) {

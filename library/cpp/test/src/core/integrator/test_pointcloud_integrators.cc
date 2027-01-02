@@ -8,7 +8,6 @@
 #include "wavemap/core/indexing/index_hashes.h"
 #include "wavemap/core/integrator/integrator_base.h"
 #include "wavemap/core/integrator/projection_model/spherical_projector.h"
-#include "wavemap/core/integrator/projective/coarse_to_fine/coarse_to_fine_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_chunked_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/hashed_wavelet_integrator.h"
 #include "wavemap/core/integrator/projective/coarse_to_fine/wavelet_integrator.h"
@@ -17,7 +16,6 @@
 #include "wavemap/core/map/hashed_blocks.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/map/volumetric_octree.h"
 #include "wavemap/core/map/wavelet_octree.h"
 #include "wavemap/core/utils/iterate/grid_iterator.h"
 #include "wavemap/core/utils/print/eigen.h"
@@ -66,7 +64,6 @@ struct IntegratorDataStructurePair {
 };
 
 using IntegratorTypes = ::testing::Types<
-    IntegratorDataStructurePair<CoarseToFineIntegrator, VolumetricOctree>,
     IntegratorDataStructurePair<WaveletIntegrator, WaveletOctree>,
     IntegratorDataStructurePair<HashedWaveletIntegrator, HashedWaveletOctree>,
     IntegratorDataStructurePair<HashedChunkedWaveletIntegrator,

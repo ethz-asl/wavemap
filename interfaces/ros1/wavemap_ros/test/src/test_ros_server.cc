@@ -118,4 +118,20 @@ TEST_F(RosServerTest, KeepCurrentMapIfLoadingFails) {
 
   EXPECT_GT(integratePoint(server), 0.1f);
 }
+
+TEST_F(RosServerTest, OnlyAbortAtStartupIfAnIntegratorIsInvalid) {
+  const std::string type_param =
+      "measurement_integrators/" + kIntegratorName + "/integration_method/type";
+
+  // If the params become invalid while the server is running, it stays up
+  saveMap<HashedChunkedWaveletOctree>();
+  RosServer server(nh_, nh_private_);
+  nh_private_.setParam(type_param, "unknown_integrator");
+  EXPECT_TRUE(server.loadMap(map_path_));
+  EXPECT_FALSE(server.getPipeline().hasIntegrator(kIntegratorName));
+  EXPECT_NEAR(server.getMap()->getCellValue(kSavedCell), 1.f, 1e-3f);
+
+  // A new server refuses to start
+  EXPECT_DEATH(RosServer(nh_, nh_private_), "addConfiguredIntegrators");
+}
 }  // namespace wavemap
