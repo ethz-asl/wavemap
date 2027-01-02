@@ -34,17 +34,10 @@ FetchContent_Declare(
 FetchContent_GetProperties(eigen)
 if (NOT eigen_POPULATED)
   FetchContent_Populate(eigen)
-  if (${CMAKE_VERSION} GREATER_EQUAL 3.25)
-    add_subdirectory(${eigen_SOURCE_DIR} ${eigen_BINARY_DIR} SYSTEM
-                     EXCLUDE_FROM_ALL)
-  else ()
-    # Emulate the SYSTEM flag introduced in CMake 3.25. Withouth this flag the
-    # compiler will consider this 3rdparty headers as source code and fail due
-    # the -Werror flag.
-    add_subdirectory(${eigen_SOURCE_DIR} ${eigen_BINARY_DIR} EXCLUDE_FROM_ALL)
-    get_target_property(eigen_include_dirs eigen INTERFACE_INCLUDE_DIRECTORIES)
-    # cmake-lint: disable=C0307
-    set_target_properties(eigen PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
-                                           "${eigen_include_dirs}")
-  endif ()
+  add_subdirectory(${eigen_SOURCE_DIR} ${eigen_BINARY_DIR} EXCLUDE_FROM_ALL)
+  # Treat Eigen's headers as system headers, to avoid warnings from them
+  # NOTE: add_subdirectory's SYSTEM option does the same, but needs CMake 3.25.
+  get_target_property(eigen_include_dirs eigen INTERFACE_INCLUDE_DIRECTORIES)
+  set_property(TARGET eigen PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
+                                     ${eigen_include_dirs})
 endif ()
