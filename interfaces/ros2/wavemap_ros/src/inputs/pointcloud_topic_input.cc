@@ -114,33 +114,37 @@ PointcloudTopicInput::PointcloudTopicInput(
 
 template <typename MessageT>
 void PointcloudTopicInput::subscribe() {
+  setMessageCallback<MessageT>([this](const MessageT& msg) { callback(msg); });
   // NOTE: Sensor drivers usually publish with best effort reliability, which
   //       subscribers that ask for reliable transmission would not receive.
   pointcloud_sub_ = node_->create_subscription<MessageT>(
       config_.topic_name,
       rclcpp::SensorDataQoS().keep_last(config_.topic_queue_length),
-      [this](const typename MessageT::ConstSharedPtr msg) {
-        auto pointcloud = toStampedPointcloud(*msg, config_);
-        if (!pointcloud) {
-          return;
-        }
-        if (pointcloud->getPoints().empty()) {
-          RCLCPP_WARN_STREAM(node_->get_logger(),
-                             "Skipping empty pointcloud from topic \""
-                                 << config_.topic_name << "\".");
-          return;
-        }
-        pointcloud->getTimeBase() =
-            addTimeOffset(pointcloud->getTimeBase(), config_.time_offset);
-        if (!config_.sensor_frame_id.empty()) {
-          pointcloud->getSensorFrame() = config_.sensor_frame_id;
-        }
-        pointcloud_queue_.emplace(*std::move(pointcloud));
-        processQueue();
-      });
+      [this](const typename MessageT::ConstSharedPtr msg) { callback(*msg); });
 }
 
-void PointcloudTopicInput::processQueue() {
+template <typename MessageT>
+void PointcloudTopicInput::callback(const MessageT& msg) {
+  auto pointcloud = toStampedPointcloud(msg, config_);
+  if (!pointcloud) {
+    return;
+  }
+  if (pointcloud->getPoints().empty()) {
+    RCLCPP_WARN_STREAM(node_->get_logger(),
+                       "Skipping empty pointcloud from topic \""
+                           << config_.topic_name << "\".");
+    return;
+  }
+  pointcloud->getTimeBase() =
+      addTimeOffset(pointcloud->getTimeBase(), config_.time_offset);
+  if (!config_.sensor_frame_id.empty()) {
+    pointcloud->getSensorFrame() = config_.sensor_frame_id;
+  }
+  pointcloud_queue_.emplace(*std::move(pointcloud));
+  processQueue(/*wait_for_poses=*/true);
+}
+
+void PointcloudTopicInput::processQueue(bool wait_for_poses) {
   ProfilerZoneScoped;
   while (!pointcloud_queue_.empty()) {
     auto& oldest_pointcloud = pointcloud_queue_.front();
@@ -150,11 +154,14 @@ void PointcloudTopicInput::processQueue() {
       publishUndistortedPointcloudIfEnabled(oldest_pointcloud.getMedianTime(),
                                             *posed_pointcloud);
       ProfilerFrameMarkNamed("Pointcloud");
-    } else if (keepWaitingForPose(oldest_pointcloud.getSensorFrame(),
-                                  oldest_pointcloud.getTimeBase(),
+    } else if (wait_for_poses &&
+               keepWaitingForPose(oldest_pointcloud.getTimeBase(),
                                   pointcloud_queue_.back().getTimeBase(),
                                   config_.max_wait_for_pose)) {
       return;
+    } else {
+      warnAboutMissingPose(oldest_pointcloud.getSensorFrame(),
+                           oldest_pointcloud.getTimeBase());
     }
     pointcloud_queue_.pop();
   }

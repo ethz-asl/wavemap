@@ -43,6 +43,7 @@ target_sources(
           utils/query/test_probability_conversions.cc
           utils/query/test_query_accelerator.cc
           utils/sdf/test_sdf_generators.cc
+          utils/time/test_map_time.cc
           utils/time/test_stopwatch.cc
           utils/test_logging.cc
           utils/test_thread_pool.cc)

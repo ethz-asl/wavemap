@@ -1,5 +1,7 @@
 #include "wavemap/pipeline/map_operations/threshold_map_operation.h"
 
+#include "wavemap/core/utils/time/map_time.h"
+
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(ThresholdMapOperationConfig,
                        once_every);
@@ -14,7 +16,7 @@ bool ThresholdMapOperation::shouldRun(const Timestamp& current_time) {
 }
 
 void ThresholdMapOperation::run(bool force_run) {
-  const Timestamp current_time = Time::now();
+  const Timestamp current_time = getMapTime();
   if (force_run || shouldRun(current_time)) {
     occupancy_map_->threshold();
     last_run_timestamp_ = current_time;

@@ -68,6 +68,8 @@ class DepthImageTopicInput : public RosInputBase {
     return config_.topic_name;
   }
 
+  void processQueue(bool wait_for_poses) override;
+
  private:
   const DepthImageTopicInputConfig config_;
 
@@ -81,7 +83,6 @@ class DepthImageTopicInput : public RosInputBase {
     Image<> image;
   };
   std::queue<StampedDepthImage> depth_image_queue_;
-  void processQueue() override;
 };
 }  // namespace wavemap
 

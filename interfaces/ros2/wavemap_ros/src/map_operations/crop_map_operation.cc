@@ -10,6 +10,7 @@
 #include <wavemap/core/map/hashed_wavelet_octree.h>
 #include <wavemap/core/utils/logging.h>
 #include <wavemap/core/utils/profile/profiler_interface.h>
+#include <wavemap/core/utils/time/map_time.h>
 
 namespace wavemap {
 DECLARE_CONFIG_MEMBERS(CropMapOperationConfig,
@@ -37,7 +38,7 @@ CropMapOperation::CropMapOperation(
 
 void CropMapOperation::run(bool force_run) {
   ProfilerZoneScoped;
-  const Timestamp current_time = Time::now();
+  const Timestamp current_time = getMapTime();
   if (!force_run &&
       time::to_seconds<FloatingPoint>(current_time - last_run_timestamp_) <=
           config_.once_every) {

@@ -11,6 +11,7 @@
 #include <wavemap/core/map/hashed_wavelet_octree.h>
 #include <wavemap/core/utils/iterate/grid_iterator.h>
 #include <wavemap/core/utils/profile/profiler_interface.h>
+#include <wavemap/core/utils/time/map_time.h>
 #include <wavemap_ros_conversions/sensor_msg_conversions.h>
 
 namespace wavemap {
@@ -43,7 +44,7 @@ PublishPointcloudOperation::PublishPointcloudOperation(
           config_.topic, 10)) {}
 
 void PublishPointcloudOperation::run(bool force_run) {
-  const Timestamp current_time = Time::now();
+  const Timestamp current_time = getMapTime();
   if (force_run ||
       config_.once_every <
           time::to_seconds<FloatingPoint>(current_time - last_run_timestamp_)) {
@@ -53,7 +54,7 @@ void PublishPointcloudOperation::run(bool force_run) {
   }
 }
 
-void PublishPointcloudOperation::publishPointcloud(Timestamp changed_after) {
+void PublishPointcloudOperation::publishPointcloud(Timestamp changed_since) {
   ProfilerZoneScoped;
   std::vector<Point3D> obstacle_points;
   const auto add_leaf = [&, min_cell_width = occupancy_map_->getMinCellWidth()](
@@ -72,7 +73,7 @@ void PublishPointcloudOperation::publishPointcloud(Timestamp changed_after) {
   };
   const auto add_changed_block = [&](const Index3D& block_index,
                                      const auto& block) {
-    if (changed_after < block.getLastUpdatedStamp()) {
+    if (changed_since <= block.getLastUpdatedStamp()) {
       block.forEachLeaf(block_index, add_leaf);
     }
   };

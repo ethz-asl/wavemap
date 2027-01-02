@@ -44,6 +44,8 @@ DepthImageTopicInput::DepthImageTopicInput(
     : RosInputBase(std::move(node), std::move(pipeline), std::move(transformer),
                    std::move(world_frame), config.processing_retry_period),
       config_(config.checkValid()) {
+  setMessageCallback<sensor_msgs::msg::Image>(
+      [this](const sensor_msgs::msg::Image& msg) { callback(msg); });
   const auto qos =
       rclcpp::SensorDataQoS().keep_last(config_.topic_queue_length);
   const auto image_callback =
@@ -72,10 +74,10 @@ void DepthImageTopicInput::callback(const sensor_msgs::msg::Image& msg) {
        config_.sensor_frame_id.empty() ? msg.header.frame_id
                                        : config_.sensor_frame_id,
        *std::move(image)});
-  processQueue();
+  processQueue(/*wait_for_poses=*/true);
 }
 
-void DepthImageTopicInput::processQueue() {
+void DepthImageTopicInput::processQueue(bool wait_for_poses) {
   ProfilerZoneScoped;
   while (!depth_image_queue_.empty()) {
     auto& oldest_image = depth_image_queue_.front();
@@ -85,10 +87,13 @@ void DepthImageTopicInput::processQueue() {
       runPipeline(config_.measurement_integrator_names,
                   PosedImage<>{*T_W_C, std::move(oldest_image.image)});
       ProfilerFrameMarkNamed("DepthImage");
-    } else if (keepWaitingForPose(oldest_image.sensor_frame, oldest_image.stamp,
+    } else if (wait_for_poses &&
+               keepWaitingForPose(oldest_image.stamp,
                                   depth_image_queue_.back().stamp,
                                   config_.max_wait_for_pose)) {
       return;
+    } else {
+      warnAboutMissingPose(oldest_image.sensor_frame, oldest_image.stamp);
     }
     depth_image_queue_.pop();
   }

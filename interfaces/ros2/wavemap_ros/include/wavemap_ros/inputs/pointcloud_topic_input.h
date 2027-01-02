@@ -92,6 +92,8 @@ class PointcloudTopicInput : public RosInputBase {
     return config_.topic_name;
   }
 
+  void processQueue(bool wait_for_poses) override;
+
  private:
   const PointcloudTopicInputConfig config_;
 
@@ -99,9 +101,10 @@ class PointcloudTopicInput : public RosInputBase {
   rclcpp::SubscriptionBase::SharedPtr pointcloud_sub_;
   template <typename MessageT>
   void subscribe();
+  template <typename MessageT>
+  void callback(const MessageT& msg);
 
   std::queue<undistortion::StampedPointcloud> pointcloud_queue_;
-  void processQueue() override;
   std::optional<PosedPointcloud<>> getPosedPointcloud(
       undistortion::StampedPointcloud& pointcloud) const;
 

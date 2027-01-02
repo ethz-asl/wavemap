@@ -45,6 +45,7 @@ target_sources(
     utils/query/point_sampler.cc
     utils/sdf/full_euclidean_sdf_generator.cc
     utils/sdf/quasi_euclidean_sdf_generator.cc
+    utils/time/map_time.cc
     utils/time/stopwatch.cc
     utils/undistortion/pointcloud_undistortion.cc
     utils/undistortion/stamped_pointcloud.cc

@@ -20,27 +20,27 @@ RosInputBase::RosInputBase(rclcpp::Node::SharedPtr node,
       processing_retry_timer_(rclcpp::create_timer(
           node_, node_->get_clock(),
           rclcpp::Duration::from_seconds(processing_retry_period),
-          [this] { processQueue(); })) {}
+          [this] { processQueue(/*wait_for_poses=*/true); })) {}
 
-bool RosInputBase::keepWaitingForPose(const std::string& sensor_frame,
-                                      uint64_t oldest_stamp,
+bool RosInputBase::keepWaitingForPose(uint64_t oldest_stamp,
                                       uint64_t newest_stamp,
-                                      FloatingPoint max_wait_for_pose) const {
+                                      FloatingPoint max_wait_for_pose) {
   // NOTE: The newest measurement can have the lowest stamp, for example when a
   //       bag is played in a loop.
   const auto [min_stamp, max_stamp] = std::minmax(oldest_stamp, newest_stamp);
-  if (convert::nanoSecondsToSeconds(max_stamp - min_stamp) <=
-      max_wait_for_pose) {
-    return true;
-  }
+  return convert::nanoSecondsToSeconds(max_stamp - min_stamp) <=
+         max_wait_for_pose;
+}
+
+void RosInputBase::warnAboutMissingPose(const std::string& sensor_frame,
+                                        uint64_t stamp) const {
   RCLCPP_WARN_STREAM_THROTTLE(
       node_->get_logger(), *node_->get_clock(), 1000,
       "Dropping measurement from topic \""
           << getTopicName() << "\". The pose of its frame \"" << sensor_frame
           << "\" in world frame \"" << world_frame_ << "\" at time "
-          << convert::nanoSecondsToSeconds(oldest_stamp)
-          << " did not become available within " << max_wait_for_pose << "s.");
-  return false;
+          << std::to_string(1e-9 * static_cast<double>(stamp))
+          << " is not available.");
 }
 
 uint64_t RosInputBase::addTimeOffset(uint64_t stamp,
