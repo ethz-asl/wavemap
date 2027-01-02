@@ -230,4 +230,17 @@ TEST_F(HierarchicalRangeImage2DTest, RangeBoundQueries) {
     }
   }
 }
+
+TEST_F(HierarchicalRangeImage2DTest, WrappingRequiresPowerOfTwoWidth) {
+  constexpr FloatingPoint kMinRange = 0.5f;
+  const auto range_image_1000 = std::make_shared<Image<>>(64, 1000);
+  const auto range_image_1024 = std::make_shared<Image<>>(64, 1024);
+  HierarchicalRangeBounds(range_image_1000, /*azimuth_wraps_pi*/ false,
+                          kMinRange);
+  HierarchicalRangeBounds(range_image_1024, /*azimuth_wraps_pi*/ true,
+                          kMinRange);
+  EXPECT_DEATH(HierarchicalRangeBounds(range_image_1000,
+                                       /*azimuth_wraps_pi*/ true, kMinRange),
+               "exact powers of 2");
+}
 }  // namespace wavemap

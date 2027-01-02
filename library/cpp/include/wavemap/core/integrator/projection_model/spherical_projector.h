@@ -17,6 +17,8 @@ struct SphericalProjectorConfig
   //! Properties of the projection model along the elevation axis.
   CircularProjectorConfig elevation;
   //! Properties of the projection model along the azimuth axis.
+  //! If it covers 360 degrees, set num_cells to a power of two. Other values
+  //! are only supported by the fixed_resolution_integrator.
   CircularProjectorConfig azimuth;
 
   static MemberMap memberMap;
