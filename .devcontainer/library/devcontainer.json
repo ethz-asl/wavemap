@@ -1,0 +1,19 @@
+{
+  "name": "Wavemap C++ and Python library",
+  "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04",
+  "containerEnv": {
+    "PIP_BREAK_SYSTEM_PACKAGES": "1"
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y libgtest-dev python3-dev python3-pip && pip install pre-commit",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"],
+      "settings": {
+        "cmake.sourceDirectory": "${workspaceFolder}/library/cpp",
+        "cmake.configureSettings": {
+          "ENABLE_TESTING": "ON"
+        }
+      }
+    }
+  }
+}

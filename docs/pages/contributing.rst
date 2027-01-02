@@ -29,6 +29,29 @@ We encourage `pull requests <https://github.com/ethz-asl/wavemap/pulls>`_, espec
 
 If you would like to contribute a new feature, please open a corresponding `feature request <https://github.com/ethz-asl/wavemap/issues/new?template=feature_request.md>`_ before you start and mention that you are willing to help with its development. This way, we can synchronize and avoid duplicated efforts.
 
+.. _contributing-dev-containers:
+
+Development environment
+***********************
+The easiest way to start developing wavemap is to use `VS Code <https://code.visualstudio.com/>`_ with one of our dev containers, which come with all the required tools and dependencies:
+
+* **Wavemap C++ and Python library**: To work on the C++ library and Python bindings. All ``pre-commit`` checks can be run in this container.
+* **Wavemap ROS1 (Noetic)**: To work on the ROS1 interface. The repository is mounted in a catkin workspace, at ``~/catkin_ws/src/wavemap``.
+
+To get started:
+
+#. Install `Docker <https://docs.docker.com/engine/install/>`_ and VS Code's `Dev Containers extension <https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers>`_.
+#. Clone wavemap and open its folder in VS Code.
+#. Press ``F1``, run **Dev Containers: Reopen in Container** and select a container.
+
+The first start takes a few minutes. You can change to another container at any time with **Dev Containers: Switch Container**.
+
+In the ROS1 container, build all packages by running the following command in VS Code's terminal. Code completion becomes available after the first build::
+
+    catkin build wavemap_all
+
+The ROS1 container is based on Ubuntu 20.04, whose Python and git versions are too old for the Python bindings and ``pre-commit`` checks. Use the library container for these instead.
+
 Coding standards
 ****************
 This project follows the Google Style Guides for `C++ <https://google.github.io/styleguide/cppguide.html>`__ and `Python <https://google.github.io/styleguide/pyguide.html>`__.

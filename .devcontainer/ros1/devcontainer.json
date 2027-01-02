@@ -1,0 +1,25 @@
+{
+  "name": "Wavemap ROS1 (Noetic)",
+  "build": {
+    "dockerfile": "../../tooling/docker/ros1/full.Dockerfile",
+    "context": "../..",
+    "target": "devcontainer"
+  },
+  "remoteUser": "ci",
+  "workspaceFolder": "/home/ci/catkin_ws/src/wavemap",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/home/ci/catkin_ws/src/wavemap,type=bind",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-vscode.cpptools", "ms-python.python"],
+      "settings": {
+        "C_Cpp.default.compileCommands": [
+          "/home/ci/catkin_ws/build/wavemap/compile_commands.json",
+          "/home/ci/catkin_ws/build/wavemap_ros_conversions/compile_commands.json",
+          "/home/ci/catkin_ws/build/wavemap_ros/compile_commands.json",
+          "/home/ci/catkin_ws/build/wavemap_rviz_plugin/compile_commands.json",
+          "/home/ci/catkin_ws/build/wavemap_examples_ros1/compile_commands.json"
+        ]
+      }
+    }
+  }
+}
