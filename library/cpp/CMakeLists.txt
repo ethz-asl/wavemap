@@ -2,8 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 project(wavemap VERSION 2.2.1 LANGUAGES CXX)
 
 # Default to an optimized build, unless wavemap is loaded by another project
-if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR
-    AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR AND NOT CMAKE_BUILD_TYPE
+    AND NOT CMAKE_CONFIGURATION_TYPES)
   message(STATUS "No build type selected. Building wavemap in Release mode.")
   set(CMAKE_BUILD_TYPE Release)
 endif ()
@@ -12,9 +12,8 @@ endif ()
 cmake_policy(SET CMP0077 NEW)
 cmake_policy(SET CMP0079 NEW)
 option(GENERATE_WAVEMAP_INSTALL_RULES
-    "Whether to generate install rules for the wavemap library" ON)
-option(BUILD_SHARED_LIBS
-    "Whether to build wavemap as a shared library" ON)
+       "Whether to generate install rules for the wavemap library" ON)
+option(BUILD_SHARED_LIBS "Whether to build wavemap as a shared library" ON)
 option(USE_SYSTEM_EIGEN "Use system pre-installed Eigen" ON)
 
 # CMake helpers and general wavemap tooling (e.g. to run clang-tidy CI)
@@ -31,9 +30,9 @@ include(cmake/find-wavemap-deps.cmake)
 # NOTE: We automatically load missing dependencies with FetchContent, but since
 #       these libraries are not installed they are not guaranteed to remain
 #       available for the entire lifetime of an installed wavemap library.
-if (GENERATE_WAVEMAP_INSTALL_RULES
-    AND NOT USE_SYSTEM_EIGEN)
-  message(STATUS
+if (GENERATE_WAVEMAP_INSTALL_RULES AND NOT USE_SYSTEM_EIGEN)
+  message(
+    STATUS
       "Disabling option to install. Not all dependencies are system libraries.")
   set(GENERATE_WAVEMAP_INSTALL_RULES OFF)
 endif ()
@@ -56,30 +55,33 @@ endif ()
 # Support installs
 if (GENERATE_WAVEMAP_INSTALL_RULES)
   # Mark embedded 3rd party header-only libraries for installation
-  install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/wavemap/3rd_party/
-      DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wavemap/3rd_party
-      FILES_MATCHING PATTERN "*.h")
+  install(
+    DIRECTORY ${PROJECT_SOURCE_DIR}/include/wavemap/3rd_party/
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/wavemap/3rd_party
+    FILES_MATCHING
+    PATTERN "*.h")
   # Install the CMake exports file
-  install(EXPORT wavemap-targets
-      FILE wavemap-targets.cmake
-      NAMESPACE wavemap::
-      DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
+  install(
+    EXPORT wavemap-targets
+    FILE wavemap-targets.cmake
+    NAMESPACE wavemap::
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
   # Generate and install a version file
   include(CMakePackageConfigHelpers)
-  write_basic_package_version_file(wavemap-config-version.cmake
-      VERSION ${PACKAGE_VERSION}
-      COMPATIBILITY AnyNewerVersion)
+  write_basic_package_version_file(
+    wavemap-config-version.cmake VERSION ${PACKAGE_VERSION}
+    COMPATIBILITY AnyNewerVersion)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/wavemap-config-version.cmake"
-      DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
   # Install our CMake helper functions
   install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/cmake/wavemap-extras.cmake"
-      DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
   # Generate and install a package config file
   configure_package_config_file(
-      "${CMAKE_CURRENT_SOURCE_DIR}/cmake/wavemap-config.cmake.in"
-      "${CMAKE_CURRENT_BINARY_DIR}/wavemap-config.cmake"
-      INSTALL_DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake
-      NO_CHECK_REQUIRED_COMPONENTS_MACRO)
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/wavemap-config.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/wavemap-config.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake
+    NO_CHECK_REQUIRED_COMPONENTS_MACRO)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/wavemap-config.cmake"
-      DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/wavemap/cmake)
 endif ()

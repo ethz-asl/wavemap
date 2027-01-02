@@ -8,24 +8,25 @@ if (TARGET wavemap::wavemap_core)
 elseif (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../../library/cpp)
   message(STATUS "Loading wavemap library from local sources")
   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../library/cpp
-      ${CMAKE_CURRENT_BINARY_DIR}/wavemap)
+                   ${CMAKE_CURRENT_BINARY_DIR}/wavemap)
 else ()
   # If sources are not available, see if wavemap is installed as a system lib
   find_package(wavemap QUIET)
   if (wavemap_FOUND)
     message(STATUS "Loading wavemap library installed on system")
   else () # Otherwise, fetch wavemap's code from GitHub
-    set(WAVEMAP_VERSION main)  # Select a git branch, tag or commit
-    message(STATUS
-        "Loading wavemap library from GitHub (ref ${WAVEMAP_VERSION})")
+    set(WAVEMAP_VERSION main) # Select a git branch, tag or commit
+    message(
+      STATUS "Loading wavemap library from GitHub (ref ${WAVEMAP_VERSION})")
     cmake_minimum_required(VERSION 3.18)
     include(FetchContent)
     FetchContent_Declare(
-        ext_wavemap PREFIX wavemap
-        GIT_REPOSITORY https://github.com/ethz-asl/wavemap.git
-        GIT_TAG ${WAVEMAP_VERSION}
-        GIT_SHALLOW 1
-        SOURCE_SUBDIR library/cpp)
+      ext_wavemap
+      PREFIX wavemap
+      GIT_REPOSITORY https://github.com/ethz-asl/wavemap.git
+      GIT_TAG ${WAVEMAP_VERSION}
+      GIT_SHALLOW 1
+      SOURCE_SUBDIR library/cpp)
     FetchContent_MakeAvailable(ext_wavemap)
   endif ()
 endif ()

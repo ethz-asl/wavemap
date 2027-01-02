@@ -5,7 +5,8 @@ project(wavemap_msgs)
 find_package(catkin REQUIRED COMPONENTS message_generation std_msgs)
 
 # Declare message files to be built
-add_message_files(FILES
+add_message_files(
+  FILES
   HashedBlock.msg
   HashedBlocks.msg
   HashedWaveletOctree.msg
@@ -17,8 +18,7 @@ add_message_files(FILES
   WaveletOctreeNode.msg)
 
 # Declare service files to be built
-add_service_files(FILES
-  FilePath.srv)
+add_service_files(FILES FilePath.srv)
 
 # Generate the language-specific message and service files
 generate_messages(DEPENDENCIES std_msgs)

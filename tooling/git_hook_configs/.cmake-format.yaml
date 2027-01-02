@@ -1,3 +1,24 @@
 format:
   separate_ctrl_name_with_space: true
   max_pargs_hwrap: 8
+  max_subgroups_hwrap: 3
+markup:
+  enable_markup: false
+parse:
+  # Declare the keywords of commands that cmake-format does not know
+  additional_commands:
+    catkin_package:
+      kwargs:
+        INCLUDE_DIRS: "*"
+        LIBRARIES: "*"
+        CATKIN_DEPENDS: "*"
+        DEPENDS: "*"
+        CFG_EXTRAS: "*"
+    nanobind_add_stub:
+      pargs: 1
+      flags: [ INSTALL_TIME ]
+      kwargs:
+        MODULE: 1
+        OUTPUT: 1
+        MARKER_FILE: 1
+        PYTHON_PATH: 1

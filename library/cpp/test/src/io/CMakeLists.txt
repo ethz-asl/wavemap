@@ -1,7 +1,7 @@
 add_executable(test_wavemap_io)
 
-target_include_directories(test_wavemap_io PRIVATE
-    ${PROJECT_SOURCE_DIR}/test/include)
+target_include_directories(test_wavemap_io
+                           PRIVATE ${PROJECT_SOURCE_DIR}/test/include)
 target_sources(test_wavemap_io PRIVATE test_file_conversions.cc)
 
 set_wavemap_target_properties(test_wavemap_io)

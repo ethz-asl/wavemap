@@ -6,12 +6,11 @@ cmake_minimum_required(VERSION 3.0.2)
 project(wavemap_rviz_plugin)
 
 # Dependencies
-find_package(catkin REQUIRED
-    COMPONENTS rviz wavemap wavemap_msgs wavemap_ros_conversions)
+find_package(catkin REQUIRED COMPONENTS rviz wavemap wavemap_msgs
+                                        wavemap_ros_conversions)
 
 # Setup catkin package
-catkin_package(CATKIN_DEPENDS
-    wavemap wavemap_msgs wavemap_ros_conversions)
+catkin_package(CATKIN_DEPENDS wavemap wavemap_msgs wavemap_ros_conversions)
 
 # For all targets
 include_directories(include SYSTEM ${catkin_INCLUDE_DIRS})
@@ -41,22 +40,23 @@ else ()
   # all required dependencies
   set(QT_LIBRARIES Qt5::Widgets)
   # Generate QT's MOC files for our project's headers
-  QT5_WRAP_CPP(QT_MOC ${HEADERS_TO_MOC})
+  qt5_wrap_cpp(QT_MOC ${HEADERS_TO_MOC})
 endif ()
 
 # Libraries
-add_library(${PROJECT_NAME}
-    src/utils/color_conversions.cc
-    src/utils/listeners.cc
-    src/visuals/slice_visual.cc
-    src/visuals/voxel_visual.cc
-    src/visuals/cell_layer.cc
-    src/visuals/cell_selector.cc
-    src/wavemap_map_display.cc
-    ${QT_MOC})
+add_library(
+  ${PROJECT_NAME}
+  src/utils/color_conversions.cc
+  src/utils/listeners.cc
+  src/visuals/slice_visual.cc
+  src/visuals/voxel_visual.cc
+  src/visuals/cell_layer.cc
+  src/visuals/cell_selector.cc
+  src/wavemap_map_display.cc
+  ${QT_MOC})
 set_wavemap_target_properties(${PROJECT_NAME})
-target_link_libraries(${PROJECT_NAME} PUBLIC
-    ${QT_LIBRARIES} ${catkin_LIBRARIES})
+target_link_libraries(${PROJECT_NAME} PUBLIC ${QT_LIBRARIES}
+                                             ${catkin_LIBRARIES})
 
 # Avoid Qt signals and slots defining "emit", "slots", etc.
 # because they can conflict with boost signals.
@@ -67,13 +67,13 @@ target_compile_options(${PROJECT_NAME} PRIVATE -Wno-pedantic -Wno-register)
 
 # Support installs
 # Mark targets for installation
-install(TARGETS ${PROJECT_NAME}
-    ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-    LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-    RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+install(
+  TARGETS ${PROJECT_NAME}
+  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
+  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 # Mark plugin description for installation
 install(FILES plugin_description.xml
-    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
+        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})
 # Mark icons for installation
-install(DIRECTORY icons/
-    DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/icons)
+install(DIRECTORY icons/ DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/icons)
