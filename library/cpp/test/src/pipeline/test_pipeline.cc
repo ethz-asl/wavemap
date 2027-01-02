@@ -1,4 +1,6 @@
+#include <chrono>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -6,6 +8,7 @@
 #include "wavemap/core/common.h"
 #include "wavemap/core/data_structure/pointcloud.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
+#include "wavemap/core/utils/time/map_time.h"
 #include "wavemap/pipeline/map_operations/threshold_map_operation.h"
 #include "wavemap/pipeline/pipeline.h"
 
@@ -57,5 +60,32 @@ TEST(PipelineTest, ApplyOperationsToNewMapAfterSetMap) {
               kTolerance);
   EXPECT_NEAR(previous_map->getCellValue(cell_index), excessive_value,
               kTolerance);
+}
+TEST(PipelineTest, RateLimitOperationsWithMapTime) {
+  const Index3D cell_index{1, 2, 3};
+  const HashedWaveletOctreeConfig config;
+  const auto map = std::make_shared<HashedWaveletOctree>(config);
+  Pipeline pipeline(map);
+  ThresholdMapOperationConfig operation_config;
+  operation_config.once_every = 2.f;
+  ASSERT_TRUE(pipeline.addOperation(
+      std::make_unique<ThresholdMapOperation>(operation_config, map)));
+  constexpr FloatingPoint kTolerance = 1e-3f;
+
+  const Timestamp start_time{std::chrono::hours(1)};
+  setMapTime(start_time);
+  pipeline.runOperations();
+  const FloatingPoint excessive_value = 2.f * config.max_log_odds;
+  map->addToCellValue(cell_index, excessive_value);
+
+  setMapTime(start_time + std::chrono::seconds(1));
+  pipeline.runOperations();
+  EXPECT_NEAR(map->getCellValue(cell_index), excessive_value, kTolerance);
+
+  setMapTime(start_time + std::chrono::seconds(3));
+  pipeline.runOperations();
+  EXPECT_NEAR(map->getCellValue(cell_index), config.max_log_odds, kTolerance);
+
+  setMapTime(std::nullopt);
 }
 }  // namespace wavemap

@@ -6,7 +6,7 @@
 #include "wavemap/core/map/cell_types/haar_coefficients.h"
 #include "wavemap/core/map/cell_types/haar_transform.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/utils/time/time.h"
+#include "wavemap/core/utils/time/map_time.h"
 
 namespace wavemap {
 class HashedWaveletOctreeBlock {
@@ -51,7 +51,7 @@ class HashedWaveletOctreeBlock {
   bool getNeedsPruning() const { return needs_pruning_; }
   void setNeedsThresholding(bool value = true) { needs_thresholding_ = value; }
   bool getNeedsThresholding() const { return needs_thresholding_; }
-  void setLastUpdatedStamp(Timestamp stamp = Time::now()) {
+  void setLastUpdatedStamp(Timestamp stamp = getMapTime()) {
     last_updated_stamp_ = stamp;
   }
   Timestamp getLastUpdatedStamp() const { return last_updated_stamp_; }
@@ -78,7 +78,7 @@ class HashedWaveletOctreeBlock {
 
   bool needs_thresholding_ = false;
   bool needs_pruning_ = false;
-  Timestamp last_updated_stamp_ = Time::now();
+  Timestamp last_updated_stamp_ = getMapTime();
 
   void recursiveThreshold(OctreeType::NodeRefType node,
                           Coefficients::Scale& node_scale_coefficient);

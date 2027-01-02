@@ -15,7 +15,7 @@ inline bool HashedChunkedWaveletOctreeBlock::empty() const {
 
 inline FloatingPoint HashedChunkedWaveletOctreeBlock::getTimeSinceLastUpdated()
     const {
-  return time::to_seconds<FloatingPoint>(Time::now() - last_updated_stamp_);
+  return time::to_seconds<FloatingPoint>(getMapTime() - last_updated_stamp_);
 }
 
 inline FloatingPoint HashedChunkedWaveletOctreeBlock::getCellValue(

@@ -5,7 +5,7 @@
 
 #include "wavemap/core/config/config_base.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/utils/time/time.h"
+#include "wavemap/core/utils/time/map_time.h"
 #include "wavemap/pipeline/map_operations/map_operation_base.h"
 
 namespace wavemap {
@@ -29,7 +29,7 @@ class ThresholdMapOperation : public MapOperationBase {
       : MapOperationBase(std::move(occupancy_map)),
         config_(config.checkValid()) {}
 
-  bool shouldRun(const Timestamp& current_time = Time::now());
+  bool shouldRun(const Timestamp& current_time = getMapTime());
 
   void run(bool force_run) override;
 
