@@ -27,6 +27,7 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../library/cpp
 include(cmake/append_to_catkin_tests.cmake)
 append_to_catkin_tests(test_wavemap_io)
 append_to_catkin_tests(test_wavemap_core)
+append_to_catkin_tests(test_wavemap_pipeline)
 
 # Support installs
 # Mark targets for installation

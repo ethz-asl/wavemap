@@ -34,6 +34,10 @@ class Pipeline {
 
   //! Deregister all measurement integrators and map operations
   void clear();
+  //! Switch to a different map. The map operations are kept and will use the
+  //! new map, but the measurement integrators are deregistered and must be
+  //! added again, since they are specific to the previous map.
+  void setMap(MapBase::Ptr occupancy_map);
 
   //! Returns true if an integrator with the given name has been registered
   bool hasIntegrator(const std::string& integrator_name) const;
@@ -76,7 +80,7 @@ class Pipeline {
 
  private:
   //! Map data structure
-  const MapBase::Ptr occupancy_map_;
+  MapBase::Ptr occupancy_map_;
 
   //! Threadpool shared among all input handlers and operations
   const std::shared_ptr<ThreadPool> thread_pool_;

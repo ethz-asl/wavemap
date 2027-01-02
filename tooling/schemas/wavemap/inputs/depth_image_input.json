@@ -60,12 +60,8 @@
       "description": "Time offset to apply to the header.stamp of the measurement's msg when looking up its pose using ROS TFs. Can be used when the time offset is known (e.g. through calibration) but not corrected by the sensor's driver.",
       "$ref": "../value_with_unit/convertible_to_seconds.json"
     },
-    "reprojected_pointcloud_topic_name": {
+    "projected_pointcloud_topic_name": {
       "description": "Name of the topic on which to republish the depth images as pointclouds. Useful to share the pointclouds with other ROS nodes and for debugging.",
-      "type": "string"
-    },
-    "projected_range_image_topic_name": {
-      "description": "Name of the topic on which to republish the range image computed from the pointclouds. Useful for debugging.",
       "type": "string"
     }
   }

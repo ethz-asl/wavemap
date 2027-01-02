@@ -121,7 +121,7 @@ class PointcloudTopicInput : public RosInputBase {
   void processQueue() override;
 
   static bool hasField(const sensor_msgs::PointCloud2& msg,
-                       const std::string& field_name);
+                       const std::string& field_name, uint8_t datatype);
 
   void publishProjectedRangeImageIfEnabled(
       const ros::Time& stamp, const PosedPointcloud<>& posed_pointcloud);

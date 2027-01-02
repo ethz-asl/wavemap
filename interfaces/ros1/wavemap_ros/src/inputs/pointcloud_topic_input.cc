@@ -80,25 +80,28 @@ void PointcloudTopicInput::callback(
     const sensor_msgs::PointCloud2& pointcloud_msg) {
   ProfilerZoneScoped;
   // Skip empty clouds
-  const size_t num_points = pointcloud_msg.height * pointcloud_msg.width;
+  const size_t num_points =
+      static_cast<size_t>(pointcloud_msg.height) * pointcloud_msg.width;
   if (num_points == 0) {
     ROS_WARN_STREAM("Skipping empty pointcloud with timestamp "
                     << pointcloud_msg.header.stamp << ".");
     return;
   }
 
-  // Get the index of the x field, and assert that the y and z fields follow
-  auto x_field_iter = std::find_if(
-      pointcloud_msg.fields.cbegin(), pointcloud_msg.fields.cend(),
-      [](const sensor_msgs::PointField& field) { return field.name == "x"; });
-  if (x_field_iter == pointcloud_msg.fields.end()) {
-    ROS_WARN("Received pointcloud with missing field x");
-    return;
-  } else if ((++x_field_iter)->name != "y") {
-    ROS_WARN("Received pointcloud with missing or out-of-order field y");
-    return;
-  } else if ((++x_field_iter)->name != "z") {
-    ROS_WARN("Received pointcloud with missing or out-of-order field z");
+  // Check that the coordinates are available and the data is complete
+  for (const std::string field_name : {"x", "y", "z"}) {
+    if (!hasField(pointcloud_msg, field_name,
+                  sensor_msgs::PointField::FLOAT32)) {
+      ROS_WARN_STREAM("Skipping pointcloud without float32 field \""
+                      << field_name << "\".");
+      return;
+    }
+  }
+  if (pointcloud_msg.data.size() != num_points * pointcloud_msg.point_step) {
+    ROS_WARN_STREAM("Skipping pointcloud with "
+                    << pointcloud_msg.data.size()
+                    << " bytes of data instead of the expected "
+                    << num_points * pointcloud_msg.point_step << ".");
     return;
   }
 
@@ -113,23 +116,25 @@ void PointcloudTopicInput::callback(
 
   // Load the points with time information if undistortion is enabled
   bool loaded = false;
-  sensor_msgs::PointCloud2ConstIterator<float> pos_it(pointcloud_msg, "x");
+  sensor_msgs::PointCloud2ConstIterator<float> x_it(pointcloud_msg, "x");
+  sensor_msgs::PointCloud2ConstIterator<float> y_it(pointcloud_msg, "y");
+  sensor_msgs::PointCloud2ConstIterator<float> z_it(pointcloud_msg, "z");
   if (config_.undistort_motion) {
     // NOTE: Livox pointclouds are not handled here but in their own callback.
     switch (config_.topic_type) {
       case PointcloudTopicType::kOuster:
-        if (hasField(pointcloud_msg, "t")) {
+        if (hasField(pointcloud_msg, "t", sensor_msgs::PointField::UINT32)) {
           sensor_msgs::PointCloud2ConstIterator<uint32_t> t_it(pointcloud_msg,
                                                                "t");
-          for (; pos_it != pos_it.end(); ++pos_it, ++t_it) {
-            stamped_pointcloud.emplace(pos_it[0], pos_it[1], pos_it[2], *t_it);
+          for (; x_it != x_it.end(); ++x_it, ++y_it, ++z_it, ++t_it) {
+            stamped_pointcloud.emplace(*x_it, *y_it, *z_it, *t_it);
           }
           loaded = true;
         } else {
           ROS_WARN_STREAM("Pointcloud topic type is set to \""
                           << config_.topic_type.toStr()
-                          << "\", but message has no time field \"t\". Will "
-                             "not be undistorted.");
+                          << "\", but message has no uint32 time field \"t\". "
+                             "Will not be undistorted.");
         }
         break;
       default:
@@ -142,8 +147,8 @@ void PointcloudTopicInput::callback(
 
   // If undistortion is disabled or loading failed, only load positions
   if (!loaded) {
-    for (; pos_it != pos_it.end(); ++pos_it) {
-      stamped_pointcloud.emplace(pos_it[0], pos_it[1], pos_it[2], 0);
+    for (; x_it != x_it.end(); ++x_it, ++y_it, ++z_it) {
+      stamped_pointcloud.emplace(*x_it, *y_it, *z_it, 0);
     }
   }
 
@@ -165,7 +170,7 @@ void PointcloudTopicInput::callback(
   // Convert to our generic stamped pointcloud format
   const uint64_t stamp_nsec =
       pointcloud_msg.timebase +
-      static_cast<int32_t>(config_.time_offset * 1000000000.0);
+      static_cast<int64_t>(config_.time_offset * 1000000000.0);
   std::string sensor_frame_id = config_.sensor_frame_id.empty()
                                     ? pointcloud_msg.header.frame_id
                                     : config_.sensor_frame_id;
@@ -283,11 +288,14 @@ void PointcloudTopicInput::processQueue() {
 }
 
 bool PointcloudTopicInput::hasField(const sensor_msgs::PointCloud2& msg,
-                                    const std::string& field_name) {
+                                    const std::string& field_name,
+                                    uint8_t datatype) {
+  // NOTE: All datatypes that we use are 4 bytes wide.
   return std::any_of(msg.fields.cbegin(), msg.fields.cend(),
-                     [&field_name = std::as_const(field_name)](
-                         const sensor_msgs::PointField& field) {
-                       return field.name == field_name;
+                     [&](const sensor_msgs::PointField& field) {
+                       return field.name == field_name &&
+                              field.datatype == datatype &&
+                              field.offset + 4u <= msg.point_step;
                      });
 }
 

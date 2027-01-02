@@ -66,7 +66,7 @@ class WavemapMapDisplay : public rviz::MessageFilterDisplay<wavemap_msgs::Map> {
   // Storage and message parsers for the map
   const std::shared_ptr<MapAndMutex> map_and_mutex_ =
       std::make_shared<MapAndMutex>();
-  void updateMapFromRosMsg(const wavemap_msgs::Map& map_msg);
+  bool updateMapFromRosMsg(const wavemap_msgs::Map& map_msg);
 
   // Submenus for each visual's properties
   rviz::EnumProperty source_mode_property_{"Source", "",
@@ -102,10 +102,11 @@ class WavemapMapDisplay : public rviz::MessageFilterDisplay<wavemap_msgs::Map> {
       this,
       Qt::red};
 
-  // Service client to call wavemap's request_whole_map service
+  // Service clients to reset wavemap's server and request its whole map
+  // NOTE: The reset service is in the server's namespace, while the service to
+  //       request the whole map is named after the map topic.
   inline static const std::string kResetWavemapServerService = "reset_map";
-  inline static const std::string kRepublishWholeMapService =
-      "republish_whole_map";
+  inline static const std::string kRequestWholeMapSuffix = "_request_full";
   static std::optional<std::string> resolveWavemapServerNamespaceFromMapTopic(
       const std::string& map_topic, const std::string& child_topic = "");
   ros::ServiceClient request_wavemap_server_reset_client_;

@@ -90,7 +90,7 @@ inputs:
     max_wait_for_pose: { seconds: 1.0 }
     time_offset: { seconds: 0.00201747 }
     # depth_scale_factor: 0.001
-    # reprojected_pointcloud_topic_name: "/wavemap/depth_cam_input"
+    # projected_pointcloud_topic_name: "/wavemap/depth_cam_input"
 
   - type: pointcloud_topic
     topic_name: "/livox/lidar"
@@ -98,5 +98,5 @@ inputs:
     measurement_integrator_names: livox_mid360
     topic_queue_length: 1
     max_wait_for_pose: { seconds: 1.0 }
-    # reprojected_pointcloud_topic_name: "/wavemap/lidar_input"
+    # undistorted_pointcloud_topic_name: "/wavemap/lidar_input"
     # projected_range_image_topic_name: "/wavemap/lidar_range_image"

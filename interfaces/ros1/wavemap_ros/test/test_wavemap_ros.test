@@ -1,0 +1,3 @@
+<launch>
+    <test test-name="test_wavemap_ros" pkg="wavemap_ros" type="test_wavemap_ros"/>
+</launch>

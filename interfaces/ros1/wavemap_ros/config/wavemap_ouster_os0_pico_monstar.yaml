@@ -92,7 +92,7 @@ inputs:
     max_wait_for_pose: { seconds: 1.0 }
     time_offset: { seconds: 0.0118462 }
     # depth_scale_factor: 0.001
-    # reprojected_pointcloud_topic_name: "/wavemap/reprojected_pointcloud"
+    # projected_pointcloud_topic_name: "/wavemap/reprojected_pointcloud"
 
   - type: pointcloud_topic
     topic_name: "/os_cloud_node/points"
@@ -101,5 +101,5 @@ inputs:
     undistort_motion: true
     topic_queue_length: 10
     max_wait_for_pose: { seconds: 1.0 }
-    # reprojected_pointcloud_topic_name: "/wavemap/reprojected_pointcloud"
+    # undistorted_pointcloud_topic_name: "/wavemap/reprojected_pointcloud"
     # projected_range_image_topic_name: "/wavemap/projected_range_image"

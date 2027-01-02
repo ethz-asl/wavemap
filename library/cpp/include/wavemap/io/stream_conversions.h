@@ -14,6 +14,14 @@
 
 namespace wavemap::io {
 bool mapToStream(const MapBase& map, std::ostream& ostream);
+/**
+ * Load a map from a stream.
+ * @param map Set to the loaded map. Hashed chunked wavelet octrees are stored
+ *            in the same format as regular ones, and are loaded as
+ *            HashedWaveletOctree unless map already points to a
+ *            HashedChunkedWaveletOctree.
+ * @return False if the stream can't be read or doesn't contain a valid map.
+ */
 bool streamToMap(std::istream& istream, MapBase::Ptr& map);
 
 bool mapToStream(const HashedBlocks& map, std::ostream& ostream);
@@ -26,6 +34,7 @@ bool mapToStream(const HashedWaveletOctree& map, std::ostream& ostream);
 bool streamToMap(std::istream& istream, HashedWaveletOctree::Ptr& map);
 
 bool mapToStream(const HashedChunkedWaveletOctree& map, std::ostream& ostream);
+bool streamToMap(std::istream& istream, HashedChunkedWaveletOctree::Ptr& map);
 }  // namespace wavemap::io
 
 #endif  // WAVEMAP_IO_STREAM_CONVERSIONS_H_

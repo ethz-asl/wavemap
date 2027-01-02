@@ -12,6 +12,14 @@ void Pipeline::clear() {
   clearOperations();
 }
 
+void Pipeline::setMap(MapBase::Ptr occupancy_map) {
+  clearIntegrators();
+  for (const auto& operation : operations_) {
+    operation->setMap(occupancy_map);
+  }
+  occupancy_map_ = std::move(occupancy_map);
+}
+
 bool Pipeline::hasIntegrator(const std::string& integrator_name) const {
   return integrators_.count(integrator_name);
 }

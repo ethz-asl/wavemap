@@ -75,10 +75,21 @@ add_executable(rosbag_processor app/rosbag_processor.cc)
 set_wavemap_target_properties(rosbag_processor)
 target_link_libraries(rosbag_processor ${PROJECT_NAME})
 
+# Tests
+if (CATKIN_ENABLE_TESTING)
+  find_package(rostest REQUIRED)
+  add_rostest_gtest(
+    test_${PROJECT_NAME} test/test_${PROJECT_NAME}.test test/src/test_main.cc
+    test/src/test_pointcloud_topic_input.cc
+    test/src/test_pointcloud_undistorter.cc test/src/test_ros_server.cc)
+  set_wavemap_target_properties(test_${PROJECT_NAME})
+  target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME})
+endif ()
+
 # Support installs
 # Mark targets for installation
 install(
-  TARGETS ${PROJECT_NAME}
+  TARGETS ${PROJECT_NAME} ros_server rosbag_processor
   ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
   RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
@@ -88,6 +99,5 @@ install(
   DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION}
   FILES_MATCHING
   PATTERN "*.h")
-# Mark config files for installation
-install(DIRECTORY config/
-        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/config)
+# Mark config and launch files for installation
+install(DIRECTORY config launch DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

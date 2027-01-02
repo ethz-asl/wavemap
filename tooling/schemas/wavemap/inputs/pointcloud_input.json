@@ -70,7 +70,7 @@
       "description": "Number of intermediate poses to sample from ROS TFs when performing motion undistortion.",
       "type": "integer"
     },
-    "reprojected_pointcloud_topic_name": {
+    "undistorted_pointcloud_topic_name": {
       "description": "Name of the topic on which to republish the motion-undistorted pointclouds. Useful to share the undistorted pointclouds with other ROS nodes and for debugging.",
       "type": "string"
     },
