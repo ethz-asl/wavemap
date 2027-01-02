@@ -77,6 +77,9 @@ class RosServer {
 
   Pipeline& getPipeline() { return *pipeline_; }
   TfTransformer& getTransformer() { return *transformer_; }
+  const std::vector<std::unique_ptr<RosInputBase>>& getInputs() {
+    return inputs_;
+  }
 
   bool saveMap(const std::filesystem::path& file_path) const;
   //! Replace the map with one from a file, and continue mapping into it.

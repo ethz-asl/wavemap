@@ -66,9 +66,9 @@ class PublishMapOperation : public MapOperationBase {
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr republish_whole_map_srv_;
 
   //! Publish everything that changed after the given time.
-  void publishMap(Timestamp changed_after);
+  void publishMap(Timestamp changed_since);
   template <typename HashedMapT>
-  void publishHashedMap(HashedMapT& hashed_map, Timestamp changed_after);
+  void publishHashedMap(HashedMapT& hashed_map, Timestamp changed_since);
 };
 }  // namespace wavemap
 

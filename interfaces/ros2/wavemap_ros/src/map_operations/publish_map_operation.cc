@@ -9,6 +9,7 @@
 #include <wavemap/core/map/hashed_chunked_wavelet_octree.h>
 #include <wavemap/core/map/hashed_wavelet_octree.h>
 #include <wavemap/core/utils/profile/profiler_interface.h>
+#include <wavemap/core/utils/time/map_time.h>
 #include <wavemap_ros_conversions/map_msg_conversions.h>
 
 namespace wavemap {
@@ -51,7 +52,7 @@ PublishMapOperation::PublishMapOperation(
 }
 
 void PublishMapOperation::run(bool force_run) {
-  const Timestamp current_time = Time::now();
+  const Timestamp current_time = getMapTime();
   if (force_run ||
       config_.once_every <
           time::to_seconds<FloatingPoint>(current_time - last_run_timestamp_)) {
@@ -60,17 +61,17 @@ void PublishMapOperation::run(bool force_run) {
   }
 }
 
-void PublishMapOperation::publishMap(Timestamp changed_after) {
+void PublishMapOperation::publishMap(Timestamp changed_since) {
   ProfilerZoneScoped;
   if (auto* hashed_wavelet_octree =
           dynamic_cast<HashedWaveletOctree*>(occupancy_map_.get());
       hashed_wavelet_octree) {
-    publishHashedMap(*hashed_wavelet_octree, changed_after);
+    publishHashedMap(*hashed_wavelet_octree, changed_since);
   } else if (auto* hashed_chunked_wavelet_octree =
                  dynamic_cast<HashedChunkedWaveletOctree*>(
                      occupancy_map_.get());
              hashed_chunked_wavelet_octree) {
-    publishHashedMap(*hashed_chunked_wavelet_octree, changed_after);
+    publishHashedMap(*hashed_chunked_wavelet_octree, changed_since);
   } else {
     occupancy_map_->threshold();
     wavemap_msgs::msg::Map msg;
@@ -83,10 +84,10 @@ void PublishMapOperation::publishMap(Timestamp changed_after) {
 
 template <typename HashedMapT>
 void PublishMapOperation::publishHashedMap(HashedMapT& hashed_map,
-                                           Timestamp changed_after) {
+                                           Timestamp changed_since) {
   std::vector<Index3D> changed_blocks;
   hashed_map.forEachBlock([&](const Index3D& block_index, auto& block) {
-    if (changed_after < block.getLastUpdatedStamp()) {
+    if (changed_since <= block.getLastUpdatedStamp()) {
       block.threshold();
       changed_blocks.emplace_back(block_index);
     }

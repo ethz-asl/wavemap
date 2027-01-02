@@ -53,7 +53,7 @@ class PublishPointcloudOperation : public MapOperationBase {
   Timestamp last_run_timestamp_;
 
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pointcloud_pub_;
-  void publishPointcloud(Timestamp changed_after);
+  void publishPointcloud(Timestamp changed_since);
 };
 }  // namespace wavemap
 

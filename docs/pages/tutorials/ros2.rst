@@ -11,7 +11,7 @@ Wavemap's ROS2 interface consists of the following packages:
 * ``wavemap``: A wrapper that makes wavemap's C++ library available in colcon workspaces
 * ``wavemap_msgs``: Message types to transmit wavemap maps over ROS
 * ``wavemap_ros_conversions``: Conversions between ROS and internal wavemap types
-* ``wavemap_ros``: The ROS server, and example config and launch files
+* ``wavemap_ros``: The ROS server, a tool to process bags, and example config and launch files
 * ``wavemap_rviz_plugin``: RViz plugin to efficiently visualize and inspect wavemap maps
 * ``wavemap_all``: A meta package that builds all of the above packages
 
@@ -28,7 +28,7 @@ Wavemap's ROS2 server subscribes to depth images and pointclouds, and looks up t
 
     ros2 launch wavemap_ros wavemap_server.launch.xml config_file:=/path/to/your/config.yaml
 
-We provide example :gh_file:`config files <interfaces/ros2/wavemap_ros/config>` for several sensors. An overview of all the available settings is provided on the :doc:`parameters page <../parameters/index>`. To use the time of a simulator or a bag that is being played back, also set ``use_sim_time:=true``.
+We provide example :gh_file:`config files <interfaces/ros2/wavemap_ros/config>` for several sensors. An overview of all the available settings is provided on the :doc:`parameters page <../parameters/index>`. To use the time of a simulator, also set ``use_sim_time:=true``.
 
 Poses
 =====
@@ -77,6 +77,26 @@ Install the `RealSense driver <https://github.com/realsenseai/realsense-ros>`_ w
 
 The required pose is that of the ``camera_link`` frame.
 
+Processing bags
+===============
+Recorded data can be turned into a map with the ``bag_processor``:
+
+.. code-block:: bash
+
+    ros2 run wavemap_ros bag_processor /path/to/your/config.yaml /path/to/your/map.wvmp /path/to/your/bag
+
+It reads the bag directly, as fast as your computer allows, and never drops measurements because processing is too slow. Processing the same data again always yields the same map. The config file is the same as for the server, and the resulting map can be :ref:`viewed in RViz <ros2-visualizing-maps>` by setting the display's ``Source`` to ``File``.
+
+Please note that:
+
+* The transforms have to be recorded as well, on ``/tf`` and ``/tf_static``. Transforms that are published by running nodes are not used.
+* Several bags can be specified, for example if the poses were recorded separately. Their messages are merged based on the time at which they were recorded.
+* Depth images must be recorded uncompressed, as ``sensor_msgs/msg/Image``. Bags that are compressed with ``ros2 bag`` are supported.
+
+To use topics with different names than in the config file, append remappings such as ``--ros-args -r /ouster/points:=/my_robot/points``.
+
+You can also play a bag with ``ros2 bag play --clock`` while the server is running, if it was started with ``use_sim_time:=true``. This is useful to watch the map being built.
+
 Publishing maps
 ===============
 The server can publish its map to ROS topics, as explained in the documentation on :ref:`ROS map operations <configuration_map_operations_ros>`. In our example configs, it is published on ``/wavemap/map``.
@@ -86,6 +106,8 @@ To save bandwidth, only the parts of the map that changed are published. Nodes t
 .. code-block:: bash
 
     ros2 service call /wavemap/map_request_full std_srvs/srv/Empty
+
+.. _ros2-visualizing-maps:
 
 Visualizing maps
 ================
@@ -190,6 +212,13 @@ Server:
 * Relative topic names, such as ``map``, are resolved in the node's namespace. To publish below the node's own name, as in ROS1, use ``~/map``.
 * ``undistort_motion`` can only be used for inputs of ``topic_type`` ``ouster`` or ``livox``. Clouds without the required timestamps are dropped, instead of being used without undistorting them.
 * The ``projected_range_image_topic_name`` and ``projected_pointcloud_topic_name`` options have been removed.
+
+Processing bags:
+
+* The ``rosbag_processor`` has been replaced by the ``bag_processor``, which takes its config file, output path and bags as command line arguments, and always saves the map.
+* It no longer stays active after processing. To inspect the map, open the saved file in RViz.
+* ROS1 bags first have to be converted to ROS2 bags, for example with `rosbags <https://gitlab.com/ternaris/rosbags>`_: ``rosbags-convert --src ros1.bag --dst ros2_bag``.
+* Operations that run at a fixed interval, such as thresholding and pruning the map, use the recorded time instead of the computer's clock. The resulting map therefore no longer depends on the processing speed.
 
 RViz plugin:
 
