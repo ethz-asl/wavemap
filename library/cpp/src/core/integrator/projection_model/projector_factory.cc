@@ -15,12 +15,13 @@ std::unique_ptr<ProjectorBase> wavemap::ProjectorFactory::create(
   }
 
   if (default_projector_type.has_value()) {
-    LOG(WARNING) << "Default type \"" << default_projector_type.value().toStr()
-                 << "\" will be created instead.";
+    WAVEMAP_LOG(Warning) << "Default type \""
+                         << default_projector_type.value().toStr()
+                         << "\" will be created instead.";
     return create(default_projector_type.value(), params);
   }
 
-  LOG(ERROR) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
   return nullptr;
 }
 
@@ -33,7 +34,7 @@ std::unique_ptr<ProjectorBase> wavemap::ProjectorFactory::create(
           config) {
         return std::make_unique<SphericalProjector>(config.value());
       } else {
-        LOG(ERROR) << "Spherical projector config could not be loaded.";
+        WAVEMAP_LOG(Error) << "Spherical projector config could not be loaded.";
         return nullptr;
       }
     }
@@ -43,7 +44,7 @@ std::unique_ptr<ProjectorBase> wavemap::ProjectorFactory::create(
           config) {
         return std::make_unique<OusterProjector>(config.value());
       } else {
-        LOG(ERROR) << "Ouster projector config could not be loaded.";
+        WAVEMAP_LOG(Error) << "Ouster projector config could not be loaded.";
         return nullptr;
       }
     }
@@ -53,7 +54,7 @@ std::unique_ptr<ProjectorBase> wavemap::ProjectorFactory::create(
           config) {
         return std::make_unique<PinholeCameraProjector>(config.value());
       } else {
-        LOG(ERROR) << "Pinhole projector config could not be loaded.";
+        WAVEMAP_LOG(Error) << "Pinhole projector config could not be loaded.";
         return nullptr;
       }
     }

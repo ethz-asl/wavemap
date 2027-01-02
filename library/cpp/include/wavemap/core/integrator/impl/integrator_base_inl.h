@@ -16,8 +16,8 @@ inline bool IntegratorBase::isMeasurementValid(const Point3D& C_end_point) {
     return false;
   }
   if (kValidRangeUpperThresholdSquared < measured_distance_squared) {
-    LOG(INFO) << "Skipping point with suspicious range value: "
-              << std::sqrt(measured_distance_squared);
+    WAVEMAP_LOG(Info) << "Skipping point with suspicious range value: "
+                      << std::sqrt(measured_distance_squared);
     return false;
   }
 

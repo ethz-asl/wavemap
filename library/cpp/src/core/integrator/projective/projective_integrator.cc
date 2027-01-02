@@ -35,11 +35,12 @@ void ProjectiveIntegrator::integrate(const PosedImage<>& range_image) {
   ProfilerZoneScoped;
   CHECK_NOTNULL(projection_model_);
   if (range_image.getDimensions() != projection_model_->getDimensions()) {
-    LOG(WARNING) << "Dimensions of range image"
-                 << print::eigen::oneLine(range_image.getDimensions())
-                 << " do not match projection model"
-                 << print::eigen::oneLine(projection_model_->getDimensions())
-                 << ". Ignoring integration request.";
+    WAVEMAP_LOG(Warning) << "Dimensions of range image"
+                         << print::eigen::oneLine(range_image.getDimensions())
+                         << " do not match projection model"
+                         << print::eigen::oneLine(
+                                projection_model_->getDimensions())
+                         << ". Ignoring integration request.";
     return;
   }
   if (!isPoseValid(range_image.getPose())) {

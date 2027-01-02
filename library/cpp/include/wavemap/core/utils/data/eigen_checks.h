@@ -3,10 +3,9 @@
 
 #include <functional>
 
-#include <glog/logging.h>
-
 #include "wavemap/core/common.h"
 #include "wavemap/core/utils/data/comparisons.h"
+#include "wavemap/core/utils/logging.h"
 #include "wavemap/core/utils/print/eigen.h"
 
 // Define regular checks

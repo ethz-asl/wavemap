@@ -20,7 +20,7 @@ std::unique_ptr<MapOperationBase> MapRosOperationFactory::create(
                   std::move(world_frame), nh_private);
   }
 
-  LOG(ERROR) << "Could not create map operation. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "Could not create map operation. Returning nullptr.";
   return nullptr;
 }
 
@@ -30,7 +30,8 @@ std::unique_ptr<MapOperationBase> MapRosOperationFactory::create(
     std::shared_ptr<TfTransformer> transformer, std::string world_frame,
     ros::NodeHandle nh_private) {
   if (!ros_operation_type.isValid()) {
-    LOG(ERROR) << "Received request to create map operation with invalid type.";
+    WAVEMAP_LOG(Error)
+        << "Received request to create map operation with invalid type.";
     return nullptr;
   }
 
@@ -66,8 +67,9 @@ std::unique_ptr<MapOperationBase> MapRosOperationFactory::create(
       }
   }
 
-  LOG(ERROR) << "Factory does not (yet) support creation of map operation type "
-             << ros_operation_type.toStr() << ".";
+  WAVEMAP_LOG(Error)
+      << "Factory does not (yet) support creation of map operation type "
+      << ros_operation_type.toStr() << ".";
   return nullptr;
 }
 }  // namespace wavemap

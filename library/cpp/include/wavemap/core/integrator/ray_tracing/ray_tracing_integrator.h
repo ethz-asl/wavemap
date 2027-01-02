@@ -38,7 +38,7 @@ class RayTracingIntegrator : public IntegratorBase {
   // TODO(victorr): Remove the RayTracingIntegrator and move
   //                ProjectiveIntegrator interface directly into IntegratorBase
   void integrate(const PosedImage<>& /*range_image*/) override {
-    LOG(FATAL) << "Not implemented";
+    WAVEMAP_LOG(Fatal) << "Not implemented";
   }
 
  private:

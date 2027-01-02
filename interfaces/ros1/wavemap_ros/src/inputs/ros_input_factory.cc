@@ -18,7 +18,7 @@ std::unique_ptr<RosInputBase> RosInputFactory::create(
                   nh_private);
   }
 
-  LOG(ERROR) << "Could not create input handler. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "Could not create input handler. Returning nullptr.";
   return nullptr;
 }
 

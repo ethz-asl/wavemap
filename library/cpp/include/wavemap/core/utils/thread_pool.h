@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-#include <glog/logging.h>
+#include "wavemap/core/utils/logging.h"
 
 namespace wavemap {
 /**
@@ -89,7 +89,7 @@ std::future<std::result_of_t<Callable(Args...)>> ThreadPool::add_task(
   {
     auto lock = std::scoped_lock<std::mutex>(tasks_mutex_);
     if (terminate_) {
-      LOG(FATAL) << "Adding tasks to an already stopped pool.";
+      WAVEMAP_LOG(Fatal) << "Adding tasks to an already stopped pool.";
     }
     tasks_.emplace([task]() { (*task)(); });
     task_count_++;

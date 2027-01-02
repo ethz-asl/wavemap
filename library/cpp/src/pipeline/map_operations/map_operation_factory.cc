@@ -13,7 +13,7 @@ std::unique_ptr<MapOperationBase> MapOperationFactory::create(
     return create(type.value(), params, std::move(occupancy_map));
   }
 
-  LOG(ERROR) << "Could not create map operation. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "Could not create map operation. Returning nullptr.";
   return nullptr;
 }
 
@@ -21,7 +21,8 @@ std::unique_ptr<MapOperationBase> MapOperationFactory::create(
     MapOperationType operation_type, const param::Value& params,
     MapBase::Ptr occupancy_map) {
   if (!operation_type.isValid()) {
-    LOG(ERROR) << "Received request to create map operation with invalid type.";
+    WAVEMAP_LOG(Error)
+        << "Received request to create map operation with invalid type.";
     return nullptr;
   }
 
@@ -33,7 +34,8 @@ std::unique_ptr<MapOperationBase> MapOperationFactory::create(
         return std::make_unique<ThresholdMapOperation>(
             config.value(), std::move(occupancy_map));
       } else {
-        LOG(ERROR) << "Threshold map operation config could not be loaded.";
+        WAVEMAP_LOG(Error)
+            << "Threshold map operation config could not be loaded.";
         return nullptr;
       }
     case MapOperationType::kPruneMap:
@@ -41,13 +43,14 @@ std::unique_ptr<MapOperationBase> MapOperationFactory::create(
         return std::make_unique<PruneMapOperation>(config.value(),
                                                    std::move(occupancy_map));
       } else {
-        LOG(ERROR) << "Prune map operation config could not be loaded.";
+        WAVEMAP_LOG(Error) << "Prune map operation config could not be loaded.";
         return nullptr;
       }
   }
 
-  LOG(ERROR) << "Factory does not (yet) support creation of map operation type "
-             << operation_type.toStr() << ".";
+  WAVEMAP_LOG(Error)
+      << "Factory does not (yet) support creation of map operation type "
+      << operation_type.toStr() << ".";
   return nullptr;
 }
 }  // namespace wavemap

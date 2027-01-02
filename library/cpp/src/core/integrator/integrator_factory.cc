@@ -25,13 +25,14 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
   }
 
   if (default_integrator_type.has_value()) {
-    LOG(WARNING) << "Default type \"" << default_integrator_type.value().toStr()
-                 << "\" will be created instead.";
+    WAVEMAP_LOG(Warning) << "Default type \""
+                         << default_integrator_type.value().toStr()
+                         << "\" will be created instead.";
     return create(default_integrator_type.value(), params,
                   std::move(occupancy_map), std::move(thread_pool));
   }
 
-  LOG(ERROR) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
   return nullptr;
 }
 
@@ -46,7 +47,8 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
       return std::make_unique<RayTracingIntegrator>(config.value(),
                                                     std::move(occupancy_map));
     } else {
-      LOG(ERROR) << "Ray tracing integrator config could not be loaded.";
+      WAVEMAP_LOG(Error)
+          << "Ray tracing integrator config could not be loaded.";
       return nullptr;
     }
   }
@@ -55,7 +57,7 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
   const auto integrator_config =
       ProjectiveIntegratorConfig::from(params, "integration_method");
   if (!integrator_config.has_value()) {
-    LOG(ERROR) << "Integrator config could not be loaded.";
+    WAVEMAP_LOG(Error) << "Integrator config could not be loaded.";
     return nullptr;
   }
 
@@ -63,7 +65,7 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
   std::shared_ptr<ProjectorBase> projection_model =
       ProjectorFactory::create(params);
   if (!projection_model) {
-    LOG(ERROR) << "Projection model could not be created.";
+    WAVEMAP_LOG(Error) << "Projection model could not be created.";
     return nullptr;
   }
 
@@ -79,7 +81,7 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
       MeasurementModelFactory::create(params, projection_model,
                                       posed_range_image, beam_offset_image);
   if (!measurement_model) {
-    LOG(ERROR) << "Measurement model could not be created.";
+    WAVEMAP_LOG(Error) << "Measurement model could not be created.";
     return nullptr;
   }
 
@@ -98,10 +100,10 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
             integrator_config.value(), projection_model, posed_range_image,
             beam_offset_image, measurement_model, std::move(octree_map));
       } else {
-        LOG(ERROR) << "Integrator of type " << integrator_type.toStr()
-                   << " only supports data structures of type "
-                   << MapType::toStr(MapType::kOctree)
-                   << ". Returning nullptr.";
+        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
+                           << " only supports data structures of type "
+                           << MapType::toStr(MapType::kOctree)
+                           << ". Returning nullptr.";
       }
       break;
     }
@@ -113,10 +115,10 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
             integrator_config.value(), projection_model, posed_range_image,
             beam_offset_image, measurement_model, std::move(wavelet_map));
       } else {
-        LOG(ERROR) << "Integrator of type " << integrator_type.toStr()
-                   << " only supports data structures of type "
-                   << MapType::toStr(MapType::kWaveletOctree)
-                   << ". Returning nullptr.";
+        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
+                           << " only supports data structures of type "
+                           << MapType::toStr(MapType::kWaveletOctree)
+                           << ". Returning nullptr.";
       }
       break;
     }
@@ -129,10 +131,10 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
             beam_offset_image, measurement_model, std::move(hashed_wavelet_map),
             std::move(thread_pool));
       } else {
-        LOG(ERROR) << "Integrator of type " << integrator_type.toStr()
-                   << " only supports data structures of type "
-                   << MapType::toStr(MapType::kHashedWaveletOctree)
-                   << ". Returning nullptr.";
+        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
+                           << " only supports data structures of type "
+                           << MapType::toStr(MapType::kHashedWaveletOctree)
+                           << ". Returning nullptr.";
       }
       break;
     }
@@ -145,16 +147,18 @@ std::unique_ptr<IntegratorBase> IntegratorFactory::create(
             beam_offset_image, measurement_model,
             std::move(hashed_chunked_wavelet_map), std::move(thread_pool));
       } else {
-        LOG(ERROR) << "Integrator of type " << integrator_type.toStr()
-                   << " only supports data structures of type "
-                   << MapType::toStr(MapType::kHashedChunkedWaveletOctree)
-                   << ". Returning nullptr.";
+        WAVEMAP_LOG(Error) << "Integrator of type " << integrator_type.toStr()
+                           << " only supports data structures of type "
+                           << MapType::toStr(
+                                  MapType::kHashedChunkedWaveletOctree)
+                           << ". Returning nullptr.";
       }
       break;
     }
     default:
-      LOG(ERROR) << "Attempted to create integrator with unknown type ID: "
-                 << integrator_type.toTypeId() << ". Returning nullptr.";
+      WAVEMAP_LOG(Error)
+          << "Attempted to create integrator with unknown type ID: "
+          << integrator_type.toTypeId() << ". Returning nullptr.";
       break;
   }
   return nullptr;

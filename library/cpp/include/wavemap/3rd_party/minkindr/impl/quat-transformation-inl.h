@@ -27,9 +27,8 @@
 
 #include <algorithm>
 
-#include <glog/logging.h>
-
 #include "wavemap/3rd_party/minkindr/quat-transformation.h"
+#include "wavemap/core/utils/logging.h"
 
 namespace kindr::minimal {
 template <typename Scalar>

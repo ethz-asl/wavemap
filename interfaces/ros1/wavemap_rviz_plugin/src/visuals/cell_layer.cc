@@ -10,11 +10,11 @@
 #include <OgreRoot.h>
 #include <OgreTechnique.h>
 #include <OgreTexture.h>
-#include <glog/logging.h>
 #include <qglobal.h>
 #include <ros/console.h>
 #include <rviz/ogre_helpers/compatibility.h>
 #include <rviz/ogre_helpers/custom_parameter_indices.h>
+#include <wavemap/core/utils/logging.h>
 
 namespace wavemap {
 static constexpr float kPointVertices[3] = {0.0f, 0.0f, 0.0f};

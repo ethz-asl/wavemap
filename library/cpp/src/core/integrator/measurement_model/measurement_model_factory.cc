@@ -18,15 +18,15 @@ std::unique_ptr<MeasurementModelBase> wavemap::MeasurementModelFactory::create(
   }
 
   if (default_measurement_model_type.has_value()) {
-    LOG(WARNING) << "Default type \""
-                 << default_measurement_model_type.value().toStr()
-                 << "\" will be created instead.";
+    WAVEMAP_LOG(Warning) << "Default type \""
+                         << default_measurement_model_type.value().toStr()
+                         << "\" will be created instead.";
     return create(default_measurement_model_type.value(),
                   std::move(projection_model), std::move(range_image),
                   std::move(beam_offset_image), params);
   }
 
-  LOG(ERROR) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
   return nullptr;
 }
 
@@ -43,7 +43,7 @@ std::unique_ptr<MeasurementModelBase> wavemap::MeasurementModelFactory::create(
                                                std::move(projection_model),
                                                std::move(range_image));
       } else {
-        LOG(ERROR)
+        WAVEMAP_LOG(Error)
             << "Continuous ray measurement model config could not be loaded.";
         return nullptr;
       }
@@ -56,7 +56,7 @@ std::unique_ptr<MeasurementModelBase> wavemap::MeasurementModelFactory::create(
             config.value(), std::move(projection_model), std::move(range_image),
             std::move(beam_offset_image));
       } else {
-        LOG(ERROR)
+        WAVEMAP_LOG(Error)
             << "Continuous beam measurement model config could not be loaded.";
         return nullptr;
       }

@@ -1,7 +1,7 @@
 #ifndef WAVEMAP_CORE_DATA_STRUCTURE_IMPL_BUCKET_QUEUE_INL_H_
 #define WAVEMAP_CORE_DATA_STRUCTURE_IMPL_BUCKET_QUEUE_INL_H_
 
-#include <glog/logging.h>
+#include "wavemap/core/utils/logging.h"
 
 namespace wavemap {
 template <typename ValueT>

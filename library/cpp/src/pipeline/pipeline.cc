@@ -43,13 +43,14 @@ IntegratorBase* Pipeline::addIntegrator(
     if (success) {
       return it->second.get();
     } else {
-      LOG(WARNING) << "Could not add integrator. Another integrator with the "
-                      "same name already exists.";
+      WAVEMAP_LOG(Warning)
+          << "Could not add integrator. Another integrator with the "
+             "same name already exists.";
     }
   }
 
-  LOG(WARNING) << "Ignoring request to add integrator. "
-                  "Integrator is null pointer.";
+  WAVEMAP_LOG(Warning) << "Ignoring request to add integrator. "
+                          "Integrator is null pointer.";
   return nullptr;
 }
 
