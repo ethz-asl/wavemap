@@ -16,9 +16,10 @@ namespace {
 // Deserialize the nodes of an octree, which are stored in depth-first order.
 // Returns false if they don't describe a complete tree of the given height.
 bool rosMsgToNodes(const std::vector<wavemap_msgs::WaveletOctreeNode>& nodes,
-                   IndexElement tree_height, WaveletOctree::NodeType& root) {
+                   IndexElement tree_height,
+                   HashedWaveletOctreeBlock::OctreeType::NodeType& root) {
   struct StackElement {
-    WaveletOctree::NodeType* node;
+    HashedWaveletOctreeBlock::OctreeType::NodeType* node;
     IndexElement height;
   };
   std::stack<StackElement> stack;
@@ -69,11 +70,6 @@ bool mapToRosMsg(const MapBase& map, const std::string& frame_id,
     convert::mapToRosMsg(*hashed_blocks, msg.hashed_blocks.emplace_back());
     return true;
   }
-  if (const auto* wavelet_octree = dynamic_cast<const WaveletOctree*>(&map);
-      wavelet_octree) {
-    convert::mapToRosMsg(*wavelet_octree, msg.wavelet_octree.emplace_back());
-    return true;
-  }
   if (const auto* hashed_wavelet_octree =
           dynamic_cast<const HashedWaveletOctree*>(&map);
       hashed_wavelet_octree) {
@@ -98,8 +94,15 @@ bool mapToRosMsg(const MapBase& map, const std::string& frame_id,
 bool rosMsgToMap(const wavemap_msgs::Map& msg, MapBase::Ptr& map) {
   ProfilerZoneScoped;
   // Check validity
-  const size_t num_maps = msg.hashed_blocks.size() + msg.wavelet_octree.size() +
-                          msg.hashed_wavelet_octree.size();
+  if (!msg.wavelet_octree.empty()) {
+    ROS_WARN(
+        "Map messages with a (non-hashed) wavelet octree are no longer "
+        "supported. Ignoring.");
+    map = nullptr;
+    return false;
+  }
+  const size_t num_maps =
+      msg.hashed_blocks.size() + msg.hashed_wavelet_octree.size();
   if (num_maps != 1) {
     ROS_WARN_STREAM("Map messages must contain exactly one map, but received "
                     << num_maps << ". Ignoring.");
@@ -113,15 +116,6 @@ bool rosMsgToMap(const wavemap_msgs::Map& msg, MapBase::Ptr& map) {
     const bool success = rosMsgToMap(msg.hashed_blocks.front(), hashed_blocks);
     if (hashed_blocks) {
       map = hashed_blocks;
-    }
-    return success;
-  }
-  if (!msg.wavelet_octree.empty()) {
-    auto wavelet_octree = std::dynamic_pointer_cast<WaveletOctree>(map);
-    const bool success =
-        rosMsgToMap(msg.wavelet_octree.front(), wavelet_octree);
-    if (wavelet_octree) {
-      map = wavelet_octree;
     }
     return success;
   }
@@ -227,67 +221,6 @@ bool rosMsgToMap(const wavemap_msgs::HashedBlocks& msg,
   }
 
   return all_blocks_valid;
-}
-
-void mapToRosMsg(const WaveletOctree& map, wavemap_msgs::WaveletOctree& msg) {
-  ProfilerZoneScoped;
-  // Serialize the map and data structure's metadata
-  msg.min_cell_width = map.getMinCellWidth();
-  msg.min_log_odds = map.getMinLogOdds();
-  msg.max_log_odds = map.getMaxLogOdds();
-  msg.tree_height = map.getTreeHeight();
-  // Wavelet scale coefficient of the root node
-  msg.root_node_scale_coefficient = map.getRootScale();
-
-  // Serialize the map's data (all nodes of the octree)
-  for (const auto& node :
-       map.getNodeIterator<TraversalOrder::kDepthFirstPreorder>()) {
-    // Serialize the node's data
-    auto& node_msg = msg.nodes.emplace_back();
-    std::copy(node.data().cbegin(), node.data().cend(),
-              node_msg.detail_coefficients.begin());
-    // Indicate which of its children will be serialized next
-    for (int relative_child_idx = 0;
-         relative_child_idx < OctreeIndex::kNumChildren; ++relative_child_idx) {
-      if (node.hasChild(relative_child_idx)) {
-        node_msg.allocated_children_bitset += (1 << relative_child_idx);
-      }
-    }
-  }
-}
-
-bool rosMsgToMap(const wavemap_msgs::WaveletOctree& msg,
-                 WaveletOctree::Ptr& map) {
-  ProfilerZoneScoped;
-  // Deserialize the map's config
-  WaveletOctreeConfig config;
-  config.min_cell_width = msg.min_cell_width;
-  config.min_log_odds = msg.min_log_odds;
-  config.max_log_odds = msg.max_log_odds;
-  config.tree_height = msg.tree_height;
-  if (!config.isValid(true)) {
-    ROS_ERROR("Ignoring map message with invalid map settings.");
-    return false;
-  }
-
-  // Create a new map
-  // NOTE: We can't reuse the existing map, since it might contain nodes that no
-  //       longer exist in the map described by the message.
-  auto new_map = std::make_shared<WaveletOctree>(config);
-
-  // Deserialize the map's data
-  // We start with the scale coefficient stored in the map's root node,
-  // which corresponds to the average value of the entire map
-  new_map->getRootScale() = msg.root_node_scale_coefficient;
-
-  // Followed by the remaining data stored in octree nodes
-  if (!rosMsgToNodes(msg.nodes, config.tree_height, new_map->getRootNode())) {
-    ROS_ERROR("Ignoring map message with malformed octree.");
-    return false;
-  }
-
-  map = new_map;
-  return true;
 }
 
 void mapToRosMsg(

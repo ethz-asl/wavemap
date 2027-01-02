@@ -95,8 +95,6 @@ The following map data structure and integration method types are compatible:
 
    * - Data structure
      - Integration method
-   * - ``wavelet_octree``
-     - ``wavelet_integrator``
    * - ``hashed_wavelet_octree``
      - ``hashed_wavelet_integrator``
    * - ``hashed_chunked_wavelet_octree``

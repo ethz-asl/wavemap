@@ -97,7 +97,7 @@ Follow the [Google C++ style guide](https://google.github.io/styleguide/cppguide
 These have caused real bugs in wavemap:
 
 - **A coarse node stores the average of its children, not a bound.** Never skip or prune a subtree because its average is saturated: it can still contain an obstacle.
-- **Near-copies share bugs.** `WaveletOctree`, `HashedWaveletOctree` and `HashedChunkedWaveletOctree` have parallel maps, integrators and serializers. When fixing one, check the others.
+- **Near-copies share bugs.** `HashedWaveletOctree` and `HashedChunkedWaveletOctree` have parallel maps, integrators and serializers. When fixing one, check the others.
 - **Projections are only well-behaved in front of the sensor.** Handle points near or behind the camera plane, and check the range before casting `float` to `int`.
 - **Early stopping must respect range limits.** Consider surfaces beyond `max_range` and boxes close to the sensor.
 - **Unknown, free and unallocated are different.** State which one a function returns for unobserved space.

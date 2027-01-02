@@ -11,7 +11,6 @@
       "type": "string",
       "enum": [
         "hashed_blocks",
-        "wavelet_octree",
         "hashed_wavelet_octree",
         "hashed_chunked_wavelet_octree"
       ]
@@ -20,9 +19,6 @@
   "anyOf": [
     {
       "$ref": "hashed_blocks.json"
-    },
-    {
-      "$ref": "wavelet_octree.json"
     },
     {
       "$ref": "hashed_wavelet_octree.json"

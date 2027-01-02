@@ -115,7 +115,7 @@ void PublishPointcloudOperation::publishPointcloud(
                      occupancy_map_.get());
              hashed_chunked_wavelet_octree) {
     hashed_chunked_wavelet_octree->forEachBlock(process_block_if_changed);
-  } else {  // Fallback for non-hashed map types: simply process all leaves
+  } else {  // Fallback for HashedBlocks: simply process all leaves
     occupancy_map_->forEachLeaf(add_points_for_leaf_node);
   }
   last_run_timestamp_internal_ = start_time_internal;

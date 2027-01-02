@@ -12,7 +12,6 @@
 #include "wavemap/core/map/hashed_chunked_wavelet_octree.h"
 #include "wavemap/core/map/hashed_wavelet_octree.h"
 #include "wavemap/core/map/map_base.h"
-#include "wavemap/core/map/wavelet_octree.h"
 #include "wavemap/test/config_generator.h"
 #include "wavemap/test/eigen_utils.h"
 #include "wavemap/test/fixture_base.h"
@@ -27,9 +26,8 @@ class MapTest : public FixtureBase,
   static constexpr FloatingPoint kAcceptableReconstructionError = 5e-2f;
 };
 
-using MapTypes =
-    ::testing::Types<HashedBlocks, WaveletOctree, HashedWaveletOctree,
-                     HashedChunkedWaveletOctree>;
+using MapTypes = ::testing::Types<HashedBlocks, HashedWaveletOctree,
+                                  HashedChunkedWaveletOctree>;
 TYPED_TEST_SUITE(MapTest, MapTypes, );
 
 TYPED_TEST(MapTest, InitializationAndClearing) {
@@ -37,11 +35,8 @@ TYPED_TEST(MapTest, InitializationAndClearing) {
       ConfigGenerator::getRandomConfig<typename TypeParam::Config>();
   std::unique_ptr<MapBase> map_base_ptr = std::make_unique<TypeParam>(config);
 
-  // NOTE: Empty data structures are allowed to have size 0 or 1, such that the
-  //       tree based data structures can keep their root node allocated even
-  //       when empty.
   EXPECT_TRUE(map_base_ptr->empty());
-  EXPECT_LE(map_base_ptr->size(), 1u);
+  EXPECT_EQ(map_base_ptr->size(), 0u);
   const size_t empty_map_memory_usage = map_base_ptr->getMemoryUsage();
 
   for (const Index3D& random_index :
@@ -49,11 +44,11 @@ TYPED_TEST(MapTest, InitializationAndClearing) {
     map_base_ptr->setCellValue(random_index, 1.f);
   }
   EXPECT_FALSE(map_base_ptr->empty());
-  EXPECT_GT(map_base_ptr->size(), 1u);
+  EXPECT_GT(map_base_ptr->size(), 0u);
   EXPECT_GE(map_base_ptr->getMemoryUsage(), empty_map_memory_usage);
   map_base_ptr->clear();
   EXPECT_TRUE(map_base_ptr->empty());
-  EXPECT_LE(map_base_ptr->size(), 1u);
+  EXPECT_EQ(map_base_ptr->size(), 0u);
   EXPECT_LE(map_base_ptr->getMemoryUsage(), empty_map_memory_usage);
 }
 
@@ -73,7 +68,7 @@ TYPED_TEST(MapTest, Pruning) {
   }
   map_base_ptr->prune();
   EXPECT_TRUE(map_base_ptr->empty());
-  EXPECT_LE(map_base_ptr->size(), 1u);
+  EXPECT_EQ(map_base_ptr->size(), 0u);
   EXPECT_LE(map_base_ptr->getMemoryUsage(), empty_map_memory_usage);
 
   // Check that pruning removes no non-zero cells
