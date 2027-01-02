@@ -12,6 +12,7 @@ Wavemap's ROS2 interface consists of the following packages:
 * ``wavemap_msgs``: Message types to transmit wavemap maps over ROS
 * ``wavemap_ros_conversions``: Conversions between ROS and internal wavemap types
 * ``wavemap_ros``: The ROS server, and example config and launch files
+* ``wavemap_rviz_plugin``: RViz plugin to efficiently visualize and inspect wavemap maps
 * ``wavemap_all``: A meta package that builds all of the above packages
 
 Your own data
@@ -85,6 +86,18 @@ To save bandwidth, only the parts of the map that changed are published. Nodes t
 .. code-block:: bash
 
     ros2 service call /wavemap/map_request_full std_srvs/srv/Empty
+
+Visualizing maps
+================
+To view the map in RViz, run ``rviz2`` and click `Add` → `By display type` → `wavemap_rviz_plugin` → `WavemapMap`. Then set the display's ``Topic`` to the server's map topic. RViz's ``Fixed Frame`` must be connected to the map's frame through TF.
+
+The map is drawn at its actual resolution, with larger cells for regions that are far from the camera. By default, only occupied cells next to observed free space are shown. Use the settings under ``Render voxels`` to change which cells are shown and how they are colored, or enable ``Render slice`` to see a horizontal cross section that includes free space.
+
+Saved maps can be viewed without running a server, by setting ``Source`` to ``File``.
+
+.. note::
+
+    When the display is added or enabled, it asks the server to publish its full map once. This can take a while for large maps or slow networks, and also sends the map to all other subscribers of the topic.
 
 Saving and loading maps
 =======================
@@ -177,6 +190,11 @@ Server:
 * Relative topic names, such as ``map``, are resolved in the node's namespace. To publish below the node's own name, as in ROS1, use ``~/map``.
 * ``undistort_motion`` can only be used for inputs of ``topic_type`` ``ouster`` or ``livox``. Clouds without the required timestamps are dropped, instead of being used without undistorting them.
 * The ``projected_range_image_topic_name`` and ``projected_pointcloud_topic_name`` options have been removed.
+
+RViz plugin:
+
+* The full map is requested automatically, so maps also appear when RViz is started after the server.
+* If a file can't be loaded or the server isn't available, this is shown in the display's status.
 
 Messages and conversions:
 
