@@ -49,9 +49,6 @@ qtcreator-*
 # Emacs
 .#*
 
-# Catkin custom files
-CATKIN_IGNORE
-
 # CLion
 **.idea
 **cmake-build-*

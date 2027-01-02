@@ -14,6 +14,10 @@ ARG REPOSITORY_NAME
 WORKDIR $CATKIN_WS_PATH
 COPY . src/$REPOSITORY_NAME/
 
+# Enable the ROS1 packages instead of the ROS2 packages
+RUN rm -f src/$REPOSITORY_NAME/interfaces/ros1/CATKIN_IGNORE && \
+    touch src/$REPOSITORY_NAME/interfaces/ros2/CATKIN_IGNORE
+
 # Cache the manifests of all packages for use in subsequent stages
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN mkdir -p /tmp/manifests && \

@@ -54,7 +54,7 @@ We now briefly discuss how to set up your own ROS1 package to use wavemap, befor
 
 .. tip::
 
-    An example package that combines the setup steps and code examples that follow can be found :gh_file:`here <examples/ros1>`.
+    An example package that combines the setup steps and code examples that follow can be found :gh_file:`here <interfaces/ros1/wavemap_examples_ros1>`.
 
 Build configuration
 ===================
@@ -112,10 +112,10 @@ Since wavemap's ROS1 interface extends its C++ API, all of the :ref:`C++ API's c
 
 Additionally, the following code can be used to receive maps over a ROS topic
 
-.. literalinclude:: ../../../examples/ros1/io/receive_map_over_ros.cc
+.. literalinclude:: ../../../interfaces/ros1/wavemap_examples_ros1/io/receive_map_over_ros.cc
     :language: c++
 
 and maps can be sent over ROS with
 
-.. literalinclude:: ../../../examples/ros1/io/send_map_over_ros.cc
+.. literalinclude:: ../../../interfaces/ros1/wavemap_examples_ros1/io/send_map_over_ros.cc
     :language: c++
