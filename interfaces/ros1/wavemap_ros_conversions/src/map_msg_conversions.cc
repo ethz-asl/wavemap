@@ -31,8 +31,10 @@ bool rosMsgToNodes(const std::vector<wavemap_msgs::WaveletOctreeNode>& nodes,
     stack.pop();
 
     // Deserialize the node's (wavelet) detail coefficients
-    std::copy(node_msg.detail_coefficients.cbegin(),
-              node_msg.detail_coefficients.cend(), node->data().begin());
+    // NOTE: The message has room for 8 coefficients, but only the first 7 are
+    //       used.
+    std::copy_n(node_msg.detail_coefficients.cbegin(), node->data().size(),
+                node->data().begin());
 
     // Nodes at height 1 describe the map's smallest cells
     if (height == 1 && node_msg.allocated_children_bitset) {
