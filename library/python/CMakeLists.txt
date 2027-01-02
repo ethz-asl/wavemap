@@ -85,10 +85,6 @@ nanobind_add_stub(pywavemap_convert_stub INSTALL_TIME
     MODULE _pywavemap_bindings.convert
     OUTPUT "pywavemap/convert.pyi"
     PYTHON_PATH "pywavemap")
-nanobind_add_stub(pywavemap_logging_stub INSTALL_TIME
-    MODULE _pywavemap_bindings.logging
-    OUTPUT "pywavemap/logging.pyi"
-    PYTHON_PATH "pywavemap")
 nanobind_add_stub(pywavemap_param_stub INSTALL_TIME
     MODULE _pywavemap_bindings.param
     OUTPUT "pywavemap/param.pyi"

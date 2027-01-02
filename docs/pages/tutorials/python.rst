@@ -17,6 +17,8 @@ In your python files, you can then load the API by simply calling::
 
     import pywavemap as wave
 
+Pywavemap reports warnings and errors through Python's `logging` module. To configure which messages are shown, see :ref:`this section <configuration_general_python>`.
+
 Code examples
 *************
 

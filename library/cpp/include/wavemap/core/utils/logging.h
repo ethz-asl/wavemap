@@ -15,6 +15,10 @@ enum class Level { kInfo, kWarning, kError, kFatal };
 using Sink = void (*)(Level level, const char* file, int line,
                       const std::string& message);
 
+// Default sink, which prints messages to stderr
+void logToStderr(Level level, const char* file, int line,
+                 const std::string& message);
+
 // Set where messages are sent. Pass nullptr to restore the default (stderr).
 void setSink(Sink sink);
 

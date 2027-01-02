@@ -18,13 +18,8 @@ NB_MODULE(_pywavemap_bindings, m) {
       "A fast, efficient and accurate multi-resolution, multi-sensor 3D "
       "occupancy mapping framework.";
 
-  // Setup logging for the C++ Library
-  nb::module_ m_logging =
-      m.def_submodule("logging",
-                      "logging\n"
-                      "=======\n"
-                      "Submodule to configure wavemap's logging system.");
-  add_logging_module(m_logging);
+  // Forward the C++ library's log messages to Python's logging module
+  setup_logging();
 
   // Bindings and implicit conversions for wavemap's config system
   nb::module_ m_param =

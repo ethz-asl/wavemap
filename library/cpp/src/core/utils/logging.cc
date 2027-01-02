@@ -8,6 +8,10 @@
 
 namespace wavemap::logging {
 namespace {
+std::atomic<Sink> current_sink{&logToStderr};
+std::atomic<Level> min_level{Level::kInfo};
+}  // namespace
+
 void logToStderr(Level level, const char* file, int line,
                  const std::string& message) {
   constexpr const char* kLevelNames[] = {"INFO", "WARNING", "ERROR", "FATAL"};
@@ -17,10 +21,6 @@ void logToStderr(Level level, const char* file, int line,
                std::filesystem::path(file).filename().c_str(), line,
                message.c_str());
 }
-
-std::atomic<Sink> current_sink{&logToStderr};
-std::atomic<Level> min_level{Level::kInfo};
-}  // namespace
 
 void setSink(Sink sink) { current_sink = sink ? sink : &logToStderr; }
 
