@@ -15,23 +15,15 @@
 namespace wavemap {
 std::unique_ptr<IntegratorBase> IntegratorFactory::create(
     const param::Value& params, MapBase::Ptr occupancy_map,
-    std::shared_ptr<ThreadPool> thread_pool,
-    std::optional<IntegratorType> default_integrator_type) {
+    std::shared_ptr<ThreadPool> thread_pool) {
   if (const auto type = IntegratorType::from(params, "integration_method");
       type) {
     return create(type.value(), params, std::move(occupancy_map),
                   std::move(thread_pool));
   }
 
-  if (default_integrator_type.has_value()) {
-    WAVEMAP_LOG(Warning) << "Default type \""
-                         << default_integrator_type.value().toStr()
-                         << "\" will be created instead.";
-    return create(default_integrator_type.value(), params,
-                  std::move(occupancy_map), std::move(thread_pool));
-  }
-
-  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error) << "Integrator could not be created, because its type is "
+                        "missing or unknown.";
   return nullptr;
 }
 

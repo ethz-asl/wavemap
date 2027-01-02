@@ -8,20 +8,13 @@
 #include "wavemap/core/map/wavelet_octree.h"
 
 namespace wavemap {
-std::unique_ptr<MapBase> MapFactory::create(
-    const param::Value& params, std::optional<MapType> default_map_type) {
+std::unique_ptr<MapBase> MapFactory::create(const param::Value& params) {
   if (const auto type = MapType::from(params); type) {
     return create(type.value(), params);
   }
 
-  if (default_map_type.has_value()) {
-    WAVEMAP_LOG(Warning) << "Default type \""
-                         << default_map_type.value().toStr()
-                         << "\" will be created instead.";
-    return create(default_map_type.value(), params);
-  }
-
-  WAVEMAP_LOG(Error) << "No default was set. Returning nullptr.";
+  WAVEMAP_LOG(Error)
+      << "Map could not be created, because its type is missing or unknown.";
   return nullptr;
 }
 
