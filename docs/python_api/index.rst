@@ -47,7 +47,6 @@ Python API
 
 .. automodule:: pywavemap.logging
 .. automethod:: pywavemap.logging.set_level
-.. automethod:: pywavemap.logging.enable_prefix
 
 .. automodule:: pywavemap.param
 .. autoclass:: pywavemap.param.Value

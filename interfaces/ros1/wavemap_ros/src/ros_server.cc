@@ -42,8 +42,8 @@ RosServer::RosServer(ros::NodeHandle nh, ros::NodeHandle nh_private,
                      const RosServerConfig& config)
     : config_(config.checkValid()),
       transformer_(std::make_shared<TfTransformer>()) {
-  // Set the logging level for wavemap's C++ library (uses glog) and ROS
-  config_.logging_level.applyToGlog();
+  // Set the logging level for wavemap's C++ library and ROS
+  logging::setLevel(config_.logging_level);
   config_.logging_level.applyToRosConsole();
 
   // Setup data structure

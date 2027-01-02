@@ -66,12 +66,10 @@ repos:
         additional_dependencies: [ cppcheck-py==2.23.0 ]
         files: \.(c|cc|cxx|cpp|h|hpp|hxx)$
         entry: cppcheck --error-exitcode=1
-        # NOTE: Cppcheck can't find glog's headers, so define DCHECK_IS_ON for it.
         args: [ --std=c++17, --language=c++, --force, --quiet,
                 --library=googletest, --library=qt,
                 --library=tooling/cppcheck/gazebo.cfg,
                 "--enable=warning,performance,portability",
-                "-DDCHECK_IS_ON()=1",
                 "--suppress=uninitMemberVarNoCtor",
                 "--suppress=syntaxError:**/test/**/test_*.cc",
                 "--suppress=assignBoolToPointer:library/python/*",

@@ -16,7 +16,6 @@ option(GENERATE_WAVEMAP_INSTALL_RULES
 option(BUILD_SHARED_LIBS
     "Whether to build wavemap as a shared library" ON)
 option(USE_SYSTEM_EIGEN "Use system pre-installed Eigen" ON)
-option(USE_SYSTEM_GLOG "Use system pre-installed glog" ON)
 
 # CMake helpers and general wavemap tooling (e.g. to run clang-tidy CI)
 include(GNUInstallDirs)
@@ -33,7 +32,7 @@ include(cmake/find-wavemap-deps.cmake)
 #       these libraries are not installed they are not guaranteed to remain
 #       available for the entire lifetime of an installed wavemap library.
 if (GENERATE_WAVEMAP_INSTALL_RULES
-    AND NOT (USE_SYSTEM_EIGEN AND USE_SYSTEM_GLOG))
+    AND NOT USE_SYSTEM_EIGEN)
   message(STATUS
       "Disabling option to install. Not all dependencies are system libraries.")
   set(GENERATE_WAVEMAP_INSTALL_RULES OFF)

@@ -9,12 +9,6 @@
 
 using namespace wavemap;  // NOLINT
 int main(int argc, char** argv) {
-  // Initialize GLOG
-  google::InitGoogleLogging(argv[0]);
-  google::InstallFailureSignalHandler();
-  FLAGS_alsologtostderr = true;
-  FLAGS_colorlogtostderr = true;
-
   // Read params
   if (argc != 2) {
     WAVEMAP_LOG(Error)

@@ -5,7 +5,7 @@ add_library(wavemap::wavemap_core ALIAS wavemap_core)
 # Configure target properties, include directories and linking
 set_wavemap_target_properties(wavemap_core)
 add_wavemap_include_directories(wavemap_core)
-target_link_libraries(wavemap_core PUBLIC Eigen3::Eigen glog Threads::Threads)
+target_link_libraries(wavemap_core PUBLIC Eigen3::Eigen Threads::Threads)
 if (tracy_FOUND)
   target_link_libraries(wavemap_core PUBLIC TracyClient)
 endif ()
@@ -50,7 +50,7 @@ target_sources(wavemap_core PRIVATE
     utils/time/stopwatch.cc
     utils/undistortion/pointcloud_undistortion.cc
     utils/undistortion/stamped_pointcloud.cc
-    utils/logging_level.cc
+    utils/logging.cc
     utils/thread_pool.cc)
 
 # Support installs

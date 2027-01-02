@@ -99,7 +99,7 @@ The last option is to build wavemap as a standalone project, install it on your 
 
 First, make sure that all of wavemap's dependencies are available as system libraries. On Ubuntu, we recommend installing::
 
-      sudo apt install libeigen3-dev libgoogle-glog-dev
+      sudo apt install libeigen3-dev
 
 Next, download the code:
 

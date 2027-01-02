@@ -1,6 +1,6 @@
 # User options
 option(DCHECK_ALWAYS_ON
-    "Enable GLOG DCHECKs even when not compiling in debug mode" OFF)
+    "Enable DCHECKs even when not compiling in debug mode" OFF)
 option(USE_UBSAN "Compile with undefined behavior sanitizer enabled" OFF)
 option(USE_ASAN "Compile with address sanitizer enabled" OFF)
 option(USE_TSAN "Compile with thread sanitizer enabled" OFF)
