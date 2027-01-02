@@ -1,6 +1,6 @@
 Tutorials
 #########
-This section provides hands-on examples of how to use wavemap's C++ and Python APIs, and its ROS1 interface.
+This section provides hands-on examples of how to use wavemap's C++ and Python APIs, and its ROS2 and ROS1 interfaces.
 
 .. toctree::
     :caption: Interfaces
@@ -8,4 +8,5 @@ This section provides hands-on examples of how to use wavemap's C++ and Python A
 
     cpp
     python
+    ros2
     ros1

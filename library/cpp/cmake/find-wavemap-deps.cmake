@@ -1,5 +1,7 @@
-if (CMAKE_VERSION VERSION_GREATER 3.24)
-  cmake_policy(SET CMP0135 OLD)
+if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+  # Give files from FetchContent the time of extraction, such that the targets
+  # that depend on them are rebuilt when the URL changes
+  cmake_policy(SET CMP0135 NEW)
 endif ()
 
 # Eigen
